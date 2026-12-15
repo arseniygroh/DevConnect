@@ -15,6 +15,7 @@ app.use(express.json());
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
+    name: 'devconnect.sid',
     saveUninitialized: false,
     store: MongoStore.create({
         mongoUrl: process.env.MONGO_URI,
@@ -102,6 +103,16 @@ app.post("/login", async (req, res) => {
     } catch (e) {
         return res.status(500).json({error: e.message || "Server error"});
     }
+});
+
+app.post('/logout', (req, res) => {
+    req.session.destroy(err => {
+      if (err) {
+        return res.status(500).json({error: 'Failed to log out'});
+      }
+      res.clearCookie('devconnect.sid');
+      return res.json({message: 'Logged out'});
+    });
 });
 
 
