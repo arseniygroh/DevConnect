@@ -73,9 +73,34 @@ app.post("/register", async (req, res) => {
         });
 
         req.session.userId = result.insertedId.toString();
-        return res.status(201).json({message: 'Registered successfully', user: {username, email, _id: result.insertedId.toString()}});
+        return res.status(201).json({message: 'Registered successfully'});
     } catch (e) {
-        return res.status(500).json({error: "Server error"});
+        return res.status(500).json({error: e.message || "Server error"});
+    }
+});
+
+app.post("/login", async (req, res) => {
+    try {
+        const {email, password} = req.body;
+
+        if (!emailPattern.test(email)) {
+            return res.status(422).json({error: "Invalid email format"});
+        }
+        if (!passwordPattern.test(password)) {
+            return res.status(422).json({error: "Invalid password. It must be at least 8 chars long and must contain lowercase, uppercase character and a digit"});
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await getDB().collection('users').findOne({email: normalizedEmail});
+
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({error: 'Invalid credentials'});
+        }
+        req.session.userId = user._id.toString();
+        return res.status(200).json({message: 'Logged in successfully', user: {username: user.username, email: user.email, _id: user._id.toString()}});
+        
+    } catch (e) {
+        return res.status(500).json({error: e.message || "Server error"});
     }
 });
 
