@@ -4,6 +4,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const bcrypt = require('bcryptjs');
 const {connectDB, getDB} = require('./config/db');
+const {ObjectId} = require('mongodb');
 const app = express();
 const PORT = process.env.PORT;
 
@@ -28,6 +29,13 @@ app.use(session({
         maxAge: 1000 * 60 * 60 * 24, 
     }
 }));
+
+function requireAuth(req, res, next) {
+    if (!req.session.userId) {
+        return res.status(401).json({error: 'Please log in.'});
+    }
+    next();
+}
 
 
 app.post("/register", async (req, res) => {
@@ -113,6 +121,18 @@ app.post('/logout', (req, res) => {
       res.clearCookie('devconnect.sid');
       return res.json({message: 'Logged out'});
     });
+});
+
+app.get('/me', requireAuth, async (req, res) => {
+    try {
+        const user = await getDB().collection('users').findOne(
+            {_id: new ObjectId(req.session.userId)},
+            {projection: {password: 0}}
+        );
+        res.status(200).json(user);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 
