@@ -13,6 +13,11 @@ const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 app.use(express.json());
 
+app.use(cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+}));
+
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -66,7 +71,7 @@ app.post("/register", async (req, res) => {
         } 
 
         const hashed = await bcrypt.hash(password, 12);
-        const result = await users.insertOne({ 
+        await users.insertOne({ 
             username: username.trim(),
             email: normalizedEmail, 
             password: hashed,
@@ -81,7 +86,6 @@ app.post("/register", async (req, res) => {
             updatedAt: new Date()
         });
 
-        req.session.userId = result.insertedId.toString();
         return res.status(201).json({message: 'Registered successfully'});
     } catch (e) {
         return res.status(500).json({error: e.message || "Server error"});
@@ -127,11 +131,20 @@ app.get('/me', requireAuth, async (req, res) => {
     try {
         const user = await getDB().collection('users').findOne(
             {_id: new ObjectId(req.session.userId)},
-            {projection: {password: 0}}
+            {projection: {password: false}}
         );
-        res.status(200).json(user);
+        if (!user) {
+            return req.session.destroy(err => {
+                if (err) {
+                  return res.status(500).json({error: 'Failed to delete session cookie'});
+                }
+                res.clearCookie('devconnect.sid');
+                return res.status(401).json({error: 'Please log in.'});
+            });
+        }
+        return res.status(200).json(user);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({error: err.message});
     }
 });
 
