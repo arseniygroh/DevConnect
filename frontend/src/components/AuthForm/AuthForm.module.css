@@ -1,0 +1,74 @@
+.wrapper {
+    width: min(100% - 32px, 380px);
+    margin: 64px auto;
+    padding: 28px;
+    border: 1px solid #8884;
+    border-radius: 14px;
+}
+  
+.wrapper form,
+.wrapper form > div {
+    display: flex;
+    flex-direction: column;
+}
+  
+.wrapper form { 
+    gap: 16px; 
+}
+.wrapper form > div { 
+    gap: 6px; 
+}
+  
+.wrapper label {
+    font-size: 14px;
+    font-weight: 500;
+}
+  
+.wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #8886;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+  
+.wrapper input:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 1px;
+    border-color: transparent;
+}
+  
+.wrapper button {
+    margin-top: 4px;
+    padding: 11px;
+    border: 0;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+  
+.wrapper button:hover { 
+    background: #4338ca; 
+}
+.wrapper button:focus-visible { 
+    outline: 2px solid #4f46e5; outline-offset: 2px;
+}
+.wrapper button:disabled { 
+    opacity: 0.6; 
+    cursor: wait; 
+}
+  
+.error {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #dc26261a;
+    color: #dc2626;
+    font-size: 14px;
+}

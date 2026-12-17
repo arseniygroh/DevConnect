@@ -2,6 +2,7 @@
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from "react";
+import styles from "./AuthForm.module.css";
 
 export default function AuthForm({isLogin}: {isLogin: boolean}) {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,6 +20,10 @@ export default function AuthForm({isLogin}: {isLogin: boolean}) {
             
             const formData = new FormData(e.target as HTMLFormElement);
             const data = Object.fromEntries(formData);
+
+            if (!isLogin && data.password !== data.confirmPassword) {
+                throw new Error("Passwords do not match");
+            }
             
             const res = await fetch(url, {
                 method: "POST",
@@ -47,8 +52,8 @@ export default function AuthForm({isLogin}: {isLogin: boolean}) {
     }
 
     return (
-        <div>
-            {error.trim().length > 0 && <p>{error}</p>}
+        <div className={styles.wrapper}>
+            {error.trim().length > 0 && <p className={styles.error}>{error}</p>}
             <form action="" method="POST" onSubmit={handleSubmit}>
                 {!isLogin && (
                     <div>
