@@ -1,0 +1,77 @@
+"use client";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from 'next/navigation';
+import { FormEvent, useState } from "react";
+
+export default function AuthForm({isLogin}: {isLogin: boolean}) {
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+    const {reHydrateUser} = useAuth();
+    const router = useRouter();
+
+    async function handleSubmit(e: FormEvent) {
+        e.preventDefault();
+        setError("");
+        setIsSubmitting(true);
+
+        const url = `http://localhost:5000/${isLogin ? "login" : "register"}`;
+        try {
+            
+            const formData = new FormData(e.target as HTMLFormElement);
+            const data = Object.fromEntries(formData);
+            
+            const res = await fetch(url, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                ...(isLogin && {credentials: "include"}),
+                body: JSON.stringify(data),
+            });
+
+            const resData = await res.json();
+            if (!res.ok) throw new Error(resData.error || "Something went wrong");
+
+            alert(resData.message);
+            if (isLogin) {
+                await reHydrateUser();
+                router.push("/");
+            } else {
+                router.push("/login");
+            }
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    return (
+        <div>
+            {error.trim().length > 0 && <p>{error}</p>}
+            <form action="" method="POST" onSubmit={handleSubmit}>
+                {!isLogin && (
+                    <div>
+                        <label htmlFor="username">Username:</label>
+                        <input type="text" id="username" name="username" required />
+                    </div>
+                )}
+                <div>
+                    <label htmlFor="email">Email:</label>
+                    <input type="email" id="email" name="email" required />
+                </div>
+                <div>
+                    <label htmlFor="password">Password:</label>
+                    <input type="password" id="password" name="password" required />
+                </div>
+                {!isLogin && (
+                    <div>
+                        <label htmlFor="confirmPassword">Confirm password:</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required />
+                    </div>
+                )}
+                <button disabled={isSubmitting} type="submit">{isLogin ? "Log in" : "Sign up"}</button>
+            </form>
+        </div>
+    )
+}

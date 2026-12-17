@@ -1,10 +1,11 @@
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
-const MongoStore = require('connect-mongo');
+const { MongoStore } = require('connect-mongo');
 const bcrypt = require('bcryptjs');
 const {connectDB, getDB} = require('./config/db');
 const {ObjectId} = require('mongodb');
+const cors = require("cors");
 const app = express();
 const PORT = process.env.PORT;
 
