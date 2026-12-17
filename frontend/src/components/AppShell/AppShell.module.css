@@ -1,0 +1,38 @@
+.loaderScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: Canvas;
+  color: CanvasText;
+}
+  
+.loaderText {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #475569;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+  
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+  
+@media (prefers-reduced-motion: reduce) {
+  .loaderText {
+    animation: none;
+    opacity: 1;
+  }
+}
