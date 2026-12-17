@@ -1,0 +1,121 @@
+.header { 
+    position: sticky; 
+    top: 0; 
+    z-index: 20; 
+    height: 56px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 16px; 
+    padding: 0 16px; 
+    background: Canvas; 
+    color: CanvasText; 
+    border-bottom: 1px solid #8884; 
+}
+.header a { 
+    color: inherit; 
+    text-decoration: none; 
+}
+.left, .actions, .guestNav { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+}
+.guestNav { 
+    gap: 24px; 
+}
+.logo, .title { 
+    font-weight: 600; 
+    white-space: nowrap; 
+}
+.search { 
+    flex: 1; 
+    max-width: 420px; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    padding: 6px 10px; 
+    border: 1px solid #8886; 
+    border-radius: 8px; 
+}
+.search input { 
+    flex: 1; 
+    min-width: 0; 
+    border: 0; 
+    outline: 0; 
+    background: transparent; 
+    color: inherit; 
+    font: inherit; 
+}
+.search:focus-within { 
+    border-color: #4f46e5; 
+}
+
+.icon { 
+    display: grid; 
+    place-items: center; 
+    width: 36px; 
+    height: 36px; 
+    border: 0; 
+    border-radius: 8px; 
+    background: transparent; 
+    color: inherit; 
+    cursor: pointer; 
+}
+.icon:hover { 
+    background: #8882; 
+}
+.header a.primary { 
+    display: flex; 
+    align-items: center; 
+    gap: 4px; 
+    padding: 7px 12px; 
+    border-radius: 8px; 
+    background: #4f46e5; 
+    color: #fff; 
+}
+.avatar { 
+    padding: 0; 
+    overflow: hidden;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%; 
+}
+.avatar img { 
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block; 
+    object-fit: cover; 
+}
+.menu { 
+    position: absolute; 
+    right: 0; 
+    top: calc(100% + 8px); 
+    width: 180px; 
+    display: flex; 
+    flex-direction: column; 
+    padding: 4px;
+    background: Canvas; 
+    border: 1px solid #8884; 
+    border-radius: 10px; 
+    box-shadow: 0 8px 24px #0002;
+}
+.menu a, .menu button { 
+    padding: 8px 10px; 
+    border: 0; 
+    border-radius: 6px; 
+    background: transparent; 
+    color: inherit; 
+    font: inherit; 
+    text-align: left; 
+    cursor: pointer; 
+}
+.menu a:hover, .menu button:hover { 
+    background: #8882; 
+}
+@media (max-width: 640px) { 
+    .search, .label, .guestNav { 
+        display: none; 
+    } 
+}
