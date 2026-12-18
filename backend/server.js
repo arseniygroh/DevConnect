@@ -8,6 +8,8 @@ const {ObjectId} = require('mongodb');
 const cors = require("cors");
 const app = express();
 const PORT = process.env.PORT;
+const requireAuth = require("./middleware/authentication");
+const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
 
 const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]{2,}$/;
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -17,6 +19,7 @@ app.use(express.json());
 app.use(cors({
     origin: "http://localhost:3000",
     credentials: true,
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token']
 }));
 
 app.use(session({
@@ -36,12 +39,10 @@ app.use(session({
     }
 }));
 
-function requireAuth(req, res, next) {
-    if (!req.session.userId) {
-        return res.status(401).json({error: 'Please log in.'});
-    }
-    next();
-}
+
+app.use(ensureCsrfToken);
+app.use(verifyCsrfToken);
+
 
 
 app.post("/register", async (req, res) => {
@@ -143,7 +144,7 @@ app.get('/me', requireAuth, async (req, res) => {
                 return res.status(401).json({error: 'Please log in.'});
             });
         }
-        return res.status(200).json(user);
+        return res.status(200).json({user, csrfToken: req.session.csrfToken});
     } catch (err) {
         res.status(500).json({error: err.message});
     }
