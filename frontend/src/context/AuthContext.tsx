@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, ReactNode, Dispatch, Se
 
 type AuthContextValue = {
     user: User | null;
+    csrfToken: string;
     setUser: Dispatch<SetStateAction<User | null>>;
     loading: boolean;
     logout: () => void;
@@ -14,13 +15,17 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({children}: {children: ReactNode}) {
     const [user, setUser] = useState<User | null>(null);
+    const [csrfToken, setCsrfToken] = useState('');
     const [loading, setLoading] = useState(true);
 
     const reHydrateUser = useCallback(async (showGlobalLoading = false) => {
         if (showGlobalLoading) setLoading(true);
         try {
             const res = await fetch("http://localhost:5000/me", {credentials: "include"});
-            setUser(res.ok ? await res.json() : null);
+            const data = await res.json();
+
+            setUser(res.ok ? data.user : null);
+            setCsrfToken(data.csrfToken);
         } catch {
             setUser(null);
         } finally {
@@ -36,7 +41,13 @@ export function AuthProvider({children}: {children: ReactNode}) {
     function logout() {
         if (!user) return;
 
-        fetch("http://localhost:5000/logout", {method: "POST", credentials: "include"})
+        fetch("http://localhost:5000/logout", {
+            method: "POST", 
+            credentials: "include",
+            headers: {
+                "X-CSRF-Token": csrfToken
+            }
+        })
         .then(res => res.json())
         .then(data => {
             if (data.hasOwnProperty("error")) {
@@ -50,7 +61,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
 
     return (
-        <AuthContext.Provider value={{user, setUser, loading, logout, reHydrateUser}}>
+        <AuthContext.Provider value={{user, csrfToken, setUser, loading, logout, reHydrateUser}}>
             {children}
         </AuthContext.Provider>
     );

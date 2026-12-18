@@ -7,7 +7,7 @@ import styles from "./AuthForm.module.css";
 export default function AuthForm({isLogin}: {isLogin: boolean}) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
-    const {reHydrateUser} = useAuth();
+    const {reHydrateUser, csrfToken} = useAuth();
     const router = useRouter();
 
     async function handleSubmit(e: FormEvent) {
@@ -29,6 +29,7 @@ export default function AuthForm({isLogin}: {isLogin: boolean}) {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
+                  "X-CSRF-Token": csrfToken
                 },
                 ...(isLogin && {credentials: "include"}),
                 body: JSON.stringify(data),

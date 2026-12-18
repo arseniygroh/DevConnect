@@ -136,17 +136,16 @@ app.get('/me', requireAuth, async (req, res) => {
             {projection: {password: false}}
         );
         if (!user) {
-            return req.session.destroy(err => {
-                if (err) {
-                  return res.status(500).json({error: 'Failed to delete session cookie'});
-                }
-                res.clearCookie('devconnect.sid');
-                return res.status(401).json({error: 'Please log in.'});
+            delete req.session.userId;
+        
+            return res.status(401).json({
+                error: 'Please log in.',
+                csrfToken: req.session.csrfToken
             });
         }
         return res.status(200).json({user, csrfToken: req.session.csrfToken});
     } catch (err) {
-        res.status(500).json({error: err.message});
+        res.status(500).json({error: err.message || 'Server error occured'});
     }
 });
 

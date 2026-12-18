@@ -20,7 +20,7 @@ function verifyCsrfToken(req, res, next) {
     const clientBuf = Buffer.from(clientToken);
     const sessionBuf = Buffer.from(sessionToken);
   
-    if (clientBuf.length !== sessionBuf.length || !crypto.timingSafeEqual(sessionBuf, sessionBuf)) {
+    if (clientBuf.length !== sessionBuf.length || !crypto.timingSafeEqual(clientBuf, sessionBuf)) {
         return res.status(403).json({error: 'Invalid CSRF token'});
     }
   
