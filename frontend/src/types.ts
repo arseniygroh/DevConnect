@@ -14,3 +14,8 @@ export interface Profile {
     github: string;
     linkedin: string;
 }
+
+export type SettingOption = {
+    name: string;
+    isOpen: boolean;
+}

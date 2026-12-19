@@ -16,14 +16,17 @@ export default function AppShell({children}: {children: ReactNode}) {
 
     return (
         <>
-            <Header onToggleSidebar={toggleSidebar} />
-            {user && <Sidebar open={open} onClose={close} />}
-            <main>{children}</main>
-            {loading && (
+            {loading ? (
                 <div className={styles.loaderScreen} role="status" aria-live="polite">
                     <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
                     <p className={styles.loaderText}>Launching DevConnect...</p>
                 </div>
+            ) : (
+                <>
+                <Header onToggleSidebar={toggleSidebar} />
+                {user && <Sidebar open={open} onClose={close} />}
+                <main>{children}</main>
+                </>
             )}
         </>
     );
