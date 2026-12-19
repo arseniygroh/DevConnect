@@ -1,6 +1,7 @@
 "use client";
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import Image from 'next/image';
 
 export default function ProfileSettings() {
     const {reHydrateUser, user, csrfToken} = useAuth();
@@ -75,8 +76,8 @@ export default function ProfileSettings() {
         }
     }
   
-    const avatarSrc = preview ?? user!.profile.avatar ?? "/avatars/default-avatar.jpg";
-  
+    const avatarSrc = preview ?? `http://localhost:5000/${user!.profile.avatar}` ?? "/avatars/default-avatar.jpg";
+    
     return (
         <div>
             {error && <p>{error}</p>}
@@ -84,7 +85,7 @@ export default function ProfileSettings() {
     
             <form onSubmit={handleSubmit}>
                 <div>
-                    <img src={avatarSrc} alt="Your avatar" width={96} height={96} />
+                    <Image src={avatarSrc} unoptimized alt="Your avatar" width={96} height={96} />
                     <label htmlFor="avatar">Your avatar:</label>
                     <input
                         id="avatar"
