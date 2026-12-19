@@ -1,0 +1,128 @@
+.layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 32px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+  
+.sidebar {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+}
+  
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 20px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #8884;
+}
+  
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;
+}
+  
+.profile > div:last-child { 
+    min-width: 0; 
+}
+.profile span { 
+    display: block; 
+    font-weight: 600; 
+    overflow: hidden; 
+}
+.profile p { 
+    margin: 2px 0 0; 
+    font-size: 13px; 
+    opacity: 0.65; 
+}
+  
+.tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+  
+.tab {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+  
+.tab:hover { 
+    background: #8882; 
+}
+.tab:focus-visible { 
+    outline: 2px solid #4f46e5; 
+    outline-offset: 1px; 
+}
+  
+.active,
+.active:hover {
+    border-left-color: #4f46e5;
+    background: #4f46e526;
+    font-weight: 600;
+}
+  
+.danger { 
+    color: #dc2626; 
+}
+.danger.active,
+.danger.active:hover { 
+    border-left-color: #dc2626; 
+    background: #dc26261a; 
+}
+  
+.content {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #8884;
+    border-radius: 12px;
+}
+  
+@media (max-width: 720px) {
+    .layout { 
+        grid-template-columns: 1fr; 
+        gap: 20px;
+    }
+    .sidebar { 
+        position: static; 
+    }
+    .profile { 
+        padding-bottom: 14px; 
+    }
+  
+    .tabs { 
+        flex-direction: row; 
+        overflow-x: auto; 
+        gap: 6px; 
+        padding-bottom: 4px; 
+    }
+    .tab {
+        width: auto; 
+        white-space: nowrap; 
+        border-left: 0; 
+        border-bottom: 3px solid transparent; 
+        border-radius: 6px 6px 0 0; 
+    }
+    .active, .active:hover { 
+        border-bottom-color: #4f46e5; 
+    }
+    .danger.active, .danger.active:hover { 
+        border-bottom-color: #dc2626; 
+    }
+}

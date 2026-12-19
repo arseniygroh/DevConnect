@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { SettingOption } from "@/types";
 import Image from "next/image";
 import { ComponentType, useState } from "react";
+import styles from "./page.module.css";
 
 
 const settingsOptions: SettingOption[] = [
@@ -56,26 +57,43 @@ export default function SettingsPage() {
     }
     const Content = content[visible];
     return (
-        <div>
-            <aside>
-                <header>
+        <div className={styles.layout}>
+            <aside className={styles.sidebar}>
+                <header className={styles.profile}>
                     <div>
-                        <Image src={`http://localhost:5000/${user!.profile.avatar}` || "/avatars/default-avatar.jpg"} unoptimized width={48} height={48} alt={user!.username} />
+                        <Image 
+                            src={`http://localhost:5000/${user!.profile.avatar}` || "/avatars/default-avatar.jpg"} 
+                            unoptimized 
+                            width={48}
+                            height={48} 
+                            alt={user!.username} 
+                            className={styles.avatar}
+                        /> 
                     </div>
                     <div>
                         <span>{user!.username}</span>
                         <p>Your personal account</p>
                     </div>
                 </header>
-                <ul>
+                <ul className={styles.tabs}>
                     {options.map(opt => (
                         <li key={opt.name}>
-                            <button onClick={() => handleContentChange(opt.name)} type="button">{opt.name}</button>
+                            <button
+                                type="button"
+                                onClick={() => handleContentChange(opt.name)}
+                                className={[
+                                    styles.tab,
+                                    opt.isOpen && styles.active,
+                                    opt.name === "Danger Zone" && styles.danger,
+                                ].filter(Boolean).join(" ")}
+                            >
+                                {opt.name}
+                            </button>
                         </li>
                     ))}
                 </ul>
             </aside>
-            <section>
+            <section className={styles.content}>
                 <Content />
             </section>
         </div>
