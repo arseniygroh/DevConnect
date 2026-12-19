@@ -6,6 +6,9 @@ const bcrypt = require('bcryptjs');
 const {connectDB, getDB} = require('./config/db');
 const {ObjectId} = require('mongodb');
 const cors = require("cors");
+const multer = require("multer");
+const crypto = require("crypto");
+const path = require('path');
 const app = express();
 const PORT = process.env.PORT;
 const requireAuth = require("./middleware/authentication");
@@ -13,6 +16,28 @@ const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
 
 const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]{2,}$/;
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, "images/"); 
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = crypto.randomUUID();
+        const ext = path.extname(file.originalname);
+        cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    const mimetypes = ["image/jpeg", "image/jpg", "image/png"];
+  
+    if (mimetypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error("Invalid file format"), false);
+    }
+};
+
 
 app.use(express.json());
 
@@ -42,6 +67,16 @@ app.use(session({
 
 app.use(ensureCsrfToken);
 app.use(verifyCsrfToken);
+
+const upload = multer({storage: storage, fileFilter: fileFilter});
+
+const uploadAvatar = (req, res, next) => {
+    upload.single("avatar")(req, res, (err) => {
+        if (err) return res.status(422).json({error: err.message});
+        next();
+    });
+};
+  
 
 
 
@@ -149,8 +184,60 @@ app.get('/me', requireAuth, async (req, res) => {
     }
 });
 
-app.patch("/profile", requireAuth, async (req, res) => {
-    
+app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
+    try {
+        const {username, email, bio, github, linkedin, skills} = req.body;
+        const avatar = req.file;
+
+        if (!username || username.trim().length === 0) {
+            return res.status(422).json({error: 'Username is required'});
+        }
+
+        if (!emailPattern.test(email)) {
+            return res.status(422).json({error: "Invalid email format"});
+        }
+
+        const parsedSkills = skills ? JSON.parse(skills) : [];
+        
+
+        if (parsedSkills.length !== new Set(parsedSkills.map(s => s.toLowerCase())).size) {
+            return res.status(422).json({error: "Skills contain duplicates"});
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await getDB().collection('users').findOne({_id: new ObjectId(req.session.userId)});
+
+        if (!user) {
+            return res.status(404).json({error: "User not found"});
+        }
+
+        if (normalizedEmail !== user.email) {
+            const existingUser = await getDB().collection('users').findOne({email: normalizedEmail});
+            if (existingUser) return res.status(422).json({error: "User with such email already exists"});
+        }
+
+        const updateFields = {
+            username: username.trim(),
+            email: normalizedEmail,
+            skills: parsedSkills,
+            "profile.bio": bio ?? "",
+            "profile.github": github ?? "",
+            "profile.linkedin": linkedin ?? "",
+            updatedAt: new Date()
+        };
+
+        if (avatar) updateFields["profile.avatar"] = avatar.path;
+        
+        await getDB().collection("users").updateOne(
+            {_id: new ObjectId(req.session.userId)},
+            {$set: updateFields}
+        );
+
+        res.status(200).json({message: "Profile updated successfully"});
+
+    } catch (e) {
+        res.status(500).json({error: e.message || 'Server error occured'});
+    }
 });
 
 
