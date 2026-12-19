@@ -13,6 +13,7 @@ const app = express();
 const PORT = process.env.PORT;
 const requireAuth = require("./middleware/authentication");
 const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
+const deleteFile = require("./util/files");
 
 const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]{2,}$/;
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -230,10 +231,16 @@ app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
 
         if (avatar) updateFields["profile.avatar"] = avatar.path;
         
+        
         await getDB().collection("users").updateOne(
             {_id: new ObjectId(req.session.userId)},
             {$set: updateFields}
         );
+
+        const oldAvatar = user.profile?.avatar;
+        if (avatar && oldAvatar && oldAvatar !== updateFields["profile.avatar"]) {
+            await deleteFile(oldAvatar);
+        }
 
         res.status(200).json({message: "Profile updated successfully"});
 
