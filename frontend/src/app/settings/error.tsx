@@ -6,13 +6,59 @@ export default function SettingsErrorPage({error, reset}:
         reset: () => void;
     }) {
     
-    return (
-        <div>
-            <h2>Something went wrong!</h2>
-            <p>{error.message}</p>
-            <button onClick={() => reset()}>
-                Try again
-            </button>
+        return (
+            <div
+                style={{
+                    minHeight: "60dvh",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "0.75rem",
+                    padding: "2rem 1.5rem",
+                    textAlign: "center",
+                    backgroundColor: "#f8fafc",
+                    color: "#334155",
+                }}
+            >
+                <h2
+                    style={{
+                        margin: 0,
+                        fontSize: "1.5rem",
+                        fontWeight: 600,
+                        color: "#0f172a",
+                    }}
+                >
+                    Something went wrong!
+                </h2>
+                <p
+                    style={{
+                        margin: 0,
+                        maxWidth: "420px",
+                        fontSize: "0.95rem",
+                        lineHeight: 1.5,
+                        color: "#475569",
+                    }}
+                >
+                    {error.message}
+                </p>
+                <button
+                    type="button"
+                    onClick={() => reset()}
+                    style={{
+                        marginTop: "0.5rem",
+                        padding: "0.625rem 1.25rem",
+                        fontSize: "0.95rem",
+                        fontWeight: 500,
+                        color: "#fff",
+                        backgroundColor: "#4f46e5",
+                        border: "none",
+                        borderRadius: "0.5rem",
+                        cursor: "pointer",
+                    }}
+                >
+                    Try again
+                </button>
         </div>
     );
 }
