@@ -149,6 +149,10 @@ app.get('/me', requireAuth, async (req, res) => {
     }
 });
 
+app.patch("/profile", requireAuth, async (req, res) => {
+    
+});
+
 
 
 connectDB().then(() => {
