@@ -2,6 +2,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import Image from 'next/image';
+import styles from "./ProfileSettings.module.css";
 
 export default function ProfileSettings() {
     const {reHydrateUser, user, csrfToken} = useAuth();
@@ -79,13 +80,13 @@ export default function ProfileSettings() {
     const avatarSrc = preview ?? `http://localhost:5000/${user!.profile.avatar}` ?? "/avatars/default-avatar.jpg";
     
     return (
-        <div>
-            {error && <p>{error}</p>}
-            {success && <p>{success}</p>}
+        <div className={styles.root}>
+            {error && <p className={styles.error}>{error}</p>}
+            {success && <p className={styles.success}>{success}</p>}
     
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <Image src={avatarSrc} unoptimized alt="Your avatar" width={96} height={96} />
+            <form className={styles.form} onSubmit={handleSubmit}>
+                <div className={styles.avatarField}>
+                    <Image className={styles.preview} src={avatarSrc} unoptimized alt="Your avatar" width={96} height={96} />
                     <label htmlFor="avatar">Your avatar:</label>
                     <input
                         id="avatar"

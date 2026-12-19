@@ -1,0 +1,165 @@
+
+.root {
+    width: 100%;
+    max-width: 520px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    min-width: 0;
+}
+
+.form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.form label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.form input[type="text"],
+.form input[type="email"],
+.form input[type="url"],
+.form textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #8886;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.form textarea {
+    resize: vertical;
+    max-width: 100%;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+.form > .avatarField {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.preview {
+    width: 96px;
+    height: 96px;
+    flex: 0 0 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #8884;
+}
+
+.avatarField label {
+    font-weight: 500;
+}
+
+.avatarField input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 14px;
+}
+
+.form button[type="submit"] {
+    align-self: flex-start;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.form button[type="submit"]:hover {
+    background: #4338ca;
+}
+
+.form button[type="submit"]:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+}
+
+.form button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.error,
+.success {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    background: #dc26261a;
+    color: #dc2626;
+}
+
+.success {
+    background: #16a34a1a;
+    color: #16a34a;
+}
+
+@media (max-width: 480px) {
+    .form {
+        gap: 14px;
+    }
+
+    .form > .avatarField {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .preview {
+        width: 72px;
+        height: 72px;
+        flex-basis: 72px;
+    }
+
+    .avatarField input {
+        font-size: 12px;
+    }
+
+    .form button[type="submit"] {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 320px) {
+    .form > .avatarField {
+        flex-wrap: wrap;
+    }
+
+    .preview {
+        width: 64px;
+        height: 64px;
+        flex-basis: 64px;
+    }
+}
