@@ -60,7 +60,7 @@ export default function SettingsPage() {
             <aside>
                 <header>
                     <div>
-                        <Image src={user!.profile.avatar || "/avatars/default-avatar.jpg"} width={48} height={48} alt={user!.username} />
+                        <Image src={`http://localhost:5000/${user!.profile.avatar}` || "/avatars/default-avatar.jpg"} unoptimized width={48} height={48} alt={user!.username} />
                     </div>
                     <div>
                         <span>{user!.username}</span>
