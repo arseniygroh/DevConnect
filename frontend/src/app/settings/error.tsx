@@ -17,8 +17,8 @@ export default function SettingsErrorPage({error, reset}:
                     gap: "0.75rem",
                     padding: "2rem 1.5rem",
                     textAlign: "center",
-                    backgroundColor: "#f8fafc",
-                    color: "#334155",
+                    backgroundColor: "Canvas",
+                    color: "CanvasText",
                 }}
             >
                 <h2
@@ -26,7 +26,7 @@ export default function SettingsErrorPage({error, reset}:
                         margin: 0,
                         fontSize: "1.5rem",
                         fontWeight: 600,
-                        color: "#0f172a",
+                        color: "CanvasText",
                     }}
                 >
                     Something went wrong!
@@ -37,7 +37,7 @@ export default function SettingsErrorPage({error, reset}:
                         maxWidth: "420px",
                         fontSize: "0.95rem",
                         lineHeight: 1.5,
-                        color: "#475569",
+                        color: "CanvasText",
                     }}
                 >
                     {error.message}
@@ -50,7 +50,7 @@ export default function SettingsErrorPage({error, reset}:
                         padding: "0.625rem 1.25rem",
                         fontSize: "0.95rem",
                         fontWeight: 500,
-                        color: "#fff",
+                        color: "CanvasText",
                         backgroundColor: "#4f46e5",
                         border: "none",
                         borderRadius: "0.5rem",

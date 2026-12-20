@@ -5,6 +5,7 @@ import { SettingOption } from "@/types";
 import Image from "next/image";
 import { ComponentType, useState } from "react";
 import styles from "./page.module.css";
+import SecurityPage from "@/components/SecurityPage/SecurityPage";
 
 
 const settingsOptions: SettingOption[] = [
@@ -32,6 +33,7 @@ const settingsOptions: SettingOption[] = [
 
 const content: Record<string, ComponentType> = {
     "Profile": ProfileSettings,
+    "Security & Sessions": SecurityPage,
     //TODO
 };
 

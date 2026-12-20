@@ -15,6 +15,12 @@ const requireAuth = require("./middleware/authentication");
 const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
 const deleteFile = require("./util/files");
 
+app.use(cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token']
+}));
+
 const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z]{2,}$/;
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
@@ -43,12 +49,6 @@ const fileFilter = (req, file, cb) => {
 app.use(express.json());
 
 app.use("/images", express.static(path.join(__dirname, "images")));
-
-app.use(cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token']
-}));
 
 app.use(session({
     secret: process.env.SESSION_SECRET,
