@@ -1,6 +1,12 @@
 "use client";
 import { useAuth } from "@/context/AuthContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { DetailedSession } from "@/types";
+
+type ErrorObj = {
+    password: string;
+    session: string;
+}
 
 export default function SecurityPage() {
     const [showCurrent, setShowCurrent] = useState(false);
@@ -9,16 +15,82 @@ export default function SecurityPage() {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
-    const [error, setError] = useState("");
+    const [sessions, setSessions] = useState<DetailedSession[]>([]);
+    const [error, setError] = useState<ErrorObj>({password: "", session: ""});
     const [success, setSuccess] = useState("");
 
     const {csrfToken} = useAuth();
 
-    
+    useEffect(() => {
+        async function fetchSessions() {
+            setIsFetching(true);
+            setError(prev => ({...prev, session: ""}));
+            try {
+                const res = await fetch("http://localhost:5000/sessions", {
+                    credentials: "include",
+                    headers: {
+                        "X-CSRF-Token": csrfToken,
+                    }
+                });
+                const resData = await res.json();
+
+                if (!res.ok) throw new Error(resData.error);
+                
+                setSessions(resData.sessions);
+
+            } catch(e: any) {
+                setError(prev => ({...prev, session: e.message}));
+            } finally {
+                setIsFetching(false);
+            }
+        }
+        fetchSessions();
+    }, []);
+
+    async function handleDeleteSession(sessionId: string) {
+        try {
+            const res = await fetch(`http://localhost:5000/sessions/${sessionId}`, {
+                method: "DELETE",
+                credentials: "include",
+                headers: {
+                    "X-CSRF-Token": csrfToken,
+                }
+            });
+            const resData = await res.json();
+            if (!res.ok) throw new Error(resData.error);
+
+            const newSessions = sessions.filter(s => s._id !== sessionId);
+            setSessions(newSessions);
+
+        } catch(e: any) {
+            setError(prev => ({...prev, session: e.message}));
+        }
+    }
+
+    async function handleDeleteSessions() {
+        try {
+            const res = await fetch(`http://localhost:5000/sessions`, {
+                method: "DELETE",
+                credentials: "include",
+                headers: {
+                    "X-CSRF-Token": csrfToken,
+                }
+            });
+            const resData = await res.json();
+            if (!res.ok) throw new Error(resData.error);
+
+            const newSessions = sessions.filter(s => s.isCurrent);
+            setSessions(newSessions);
+
+        } catch(e: any) {
+            setError(prev => ({...prev, session: e.message}));
+        }
+    }
+
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        setError("");
+        setError(prev => ({...prev, password: ""}));
         setSuccess("");
 
         const form = e.currentTarget;
@@ -26,7 +98,7 @@ export default function SecurityPage() {
         const data = Object.fromEntries(formData);
 
         if (data.newPassword !== data.confirmPassword) {
-            setError("Passwords do not match");
+            setError(prev => ({...prev, password: "Passwords do not match"}));
             return;
         }
 
@@ -58,7 +130,7 @@ export default function SecurityPage() {
 
     return (
         <div>
-            {error && <p>{error}</p>}
+            {error.password && <p>{error.password}</p>}
             {success && <p>{success}</p>}
             <form onSubmit={handleSubmit}>
                 <div>
