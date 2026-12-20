@@ -203,11 +203,11 @@ export default function SecurityPage() {
     const otherSessionsCount = sessions.filter(s => !s.isCurrent).length;
 
     return (
-        <div>
+        <div className={styles.root}>
             {error.password && <p className={styles.error}>{error.password}</p>}
             {success && <p className={styles.success}>{success}</p>}
-
-            <form onSubmit={handleSubmit}>
+            
+            <form className={styles.form} onSubmit={handleSubmit}>
                 <div>
                     <label htmlFor="currentPassword">Current password:</label>
                     <input
