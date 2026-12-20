@@ -2,10 +2,52 @@
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState } from "react";
 import { DetailedSession } from "@/types";
+import { Monitor, Smartphone, Tablet, Watch, Gamepad2, Tv, Cpu, CircleHelp } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import styles from "./SecurityPage.module.css";
 
 type ErrorObj = {
     password: string;
     session: string;
+}
+
+const deviceIcons: Record<string, LucideIcon> = {
+    desktop: Monitor,
+    mobile: Smartphone,
+    tablet: Tablet,
+    wearable: Watch,
+    console: Gamepad2,
+    smarttv: Tv,
+    embedded: Cpu
+};
+
+function getDeviceLabel(session: DetailedSession) {
+    const device = session.device.toLowerCase();
+
+    const labels: Record<string, string> = {
+        desktop: "Desktop",
+        mobile: "Mobile device",
+        tablet: "Tablet",
+        wearable: "Wearable device",
+        console: "Game console",
+        smarttv: "Smart TV",
+        embedded: "Embedded device"
+    };
+
+    return labels[device] || session.device;
+}
+
+function formatDate(value: string) {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Unknown";
+    }
+
+    return new Intl.DateTimeFormat("en-GB", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    }).format(date);
 }
 
 export default function SecurityPage() {
@@ -15,6 +57,9 @@ export default function SecurityPage() {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
+    const [isDeletingSession, setIsDeletingSession] = useState<string | null>(null);
+    const [isDeletingOthers, setIsDeletingOthers] = useState(false);
+
     const [sessions, setSessions] = useState<DetailedSession[]>([]);
     const [error, setError] = useState<ErrorObj>({password: "", session: ""});
     const [success, setSuccess] = useState("");
@@ -22,9 +67,12 @@ export default function SecurityPage() {
     const {csrfToken} = useAuth();
 
     useEffect(() => {
+        let isMounted = true;
+
         async function fetchSessions() {
             setIsFetching(true);
             setError(prev => ({...prev, session: ""}));
+
             try {
                 const res = await fetch("http://localhost:5000/sessions", {
                     credentials: "include",
@@ -32,22 +80,35 @@ export default function SecurityPage() {
                         "X-CSRF-Token": csrfToken,
                     }
                 });
+
                 const resData = await res.json();
 
                 if (!res.ok) throw new Error(resData.error);
-                
-                setSessions(resData.sessions);
+
+                if (isMounted) {
+                    setSessions(resData.sessions);
+                }
 
             } catch(e: any) {
-                setError(prev => ({...prev, session: e.message}));
+                if (isMounted) setError(prev => ({...prev, session: e.message}));
             } finally {
-                setIsFetching(false);
+                if (isMounted) setIsFetching(false);
             }
         }
+
         fetchSessions();
-    }, []);
+
+        return () => {
+            isMounted = false;
+        };
+    }, [csrfToken]);
 
     async function handleDeleteSession(sessionId: string) {
+        if (!confirm("Are you sure you want to terminate this session?")) return;
+
+        setIsDeletingSession(sessionId);
+        setError(prev => ({...prev, session: ""}));
+
         try {
             const res = await fetch(`http://localhost:5000/sessions/${sessionId}`, {
                 method: "DELETE",
@@ -56,6 +117,7 @@ export default function SecurityPage() {
                     "X-CSRF-Token": csrfToken,
                 }
             });
+
             const resData = await res.json();
             if (!res.ok) throw new Error(resData.error);
 
@@ -64,18 +126,26 @@ export default function SecurityPage() {
 
         } catch(e: any) {
             setError(prev => ({...prev, session: e.message}));
+        } finally {
+            setIsDeletingSession(null);
         }
     }
 
     async function handleDeleteSessions() {
+        if (!confirm("Are you sure you want to terminate all other sessions?")) return;
+
+        setIsDeletingOthers(true);
+        setError(prev => ({...prev, session: ""}));
+
         try {
-            const res = await fetch(`http://localhost:5000/sessions`, {
+            const res = await fetch("http://localhost:5000/sessions", {
                 method: "DELETE",
                 credentials: "include",
                 headers: {
                     "X-CSRF-Token": csrfToken,
                 }
             });
+
             const resData = await res.json();
             if (!res.ok) throw new Error(resData.error);
 
@@ -84,6 +154,8 @@ export default function SecurityPage() {
 
         } catch(e: any) {
             setError(prev => ({...prev, session: e.message}));
+        } finally {
+            setIsDeletingOthers(false);
         }
     }
 
@@ -120,18 +192,21 @@ export default function SecurityPage() {
 
             form.reset();
             setSuccess(resData.message);
-            
+
         } catch (err: any) {
-            setError(err.message);
+            setError(prev => ({...prev, password: err.message}));
         } finally {
             setIsSubmitting(false);
         }
     }
 
+    const otherSessionsCount = sessions.filter(s => !s.isCurrent).length;
+
     return (
         <div>
-            {error.password && <p>{error.password}</p>}
-            {success && <p>{success}</p>}
+            {error.password && <p className={styles.error}>{error.password}</p>}
+            {success && <p className={styles.success}>{success}</p>}
+
             <form onSubmit={handleSubmit}>
                 <div>
                     <label htmlFor="currentPassword">Current password:</label>
@@ -173,7 +248,100 @@ export default function SecurityPage() {
                     {isSubmitting ? "Updating..." : "Update"}
                 </button>
             </form>
+            <section className={styles.sessionsSection}>
+                <header className={styles.sessionsHeader}>
+                    <div>
+                        <h2>Active sessions</h2>
+                        <p>Manage devices that are currently signed in to your account.</p>
+                    </div>
 
+                    {!isFetching && (
+                        <span className={styles.sessionCount}>
+                            {sessions.length} {sessions.length === 1 ? "session" : "sessions"}
+                        </span>
+                    )}
+                </header>
+                {error.session && <p className={styles.error}>{error.session}</p>}
+
+                {isFetching ? (
+                    <p>Loading sessions...</p>
+                ) : sessions.length === 0 ? (
+                    <p>No active sessions found.</p>
+                ) : (
+                    <>
+                        <div className={styles.sessionList}>
+                            {sessions.map(session => {
+                                const DeviceIcon = deviceIcons[session.device.toLowerCase()] ?? CircleHelp;
+
+                                const browser = [
+                                    session.browser || "Unknown browser",
+                                    session.browserVersion
+                                ].filter(Boolean).join(" ");
+                                
+                                const os = [
+                                    session.os || "Unknown OS",
+                                    session.osVersion
+                                ].filter(Boolean).join(" ");
+
+                                return (
+                                    <article key={session._id} className={styles.sessionCard}>
+                                        <div className={styles.sessionMain}>
+                                            <div className={styles.deviceIcon}>
+                                                <DeviceIcon size={24} strokeWidth={1.8} />
+                                            </div>
+                                            <div className={styles.sessionInfo}>
+                                                <div className={styles.sessionHeading}>
+                                                    <h3>{getDeviceLabel(session)}</h3>
+
+                                                    {session.isCurrent && (
+                                                        <span className={styles.currentBadge}>
+                                                            Current device
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className={styles.browserInfo}>
+                                                    {browser} · {os}
+                                                </p>
+                                                <div className={styles.sessionDetails}>
+                                                    <span>IP: {session.ip || "Unknown"}</span>
+                                                    <span>Signed in: {formatDate(session.createdAt)}</span>
+                                                    <span>Last active: {formatDate(session.lastActiveAt)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {!session.isCurrent && (
+                                            <button
+                                                type="button"
+                                                className={styles.dangerButton}
+                                                disabled={isDeletingSession !== null || isDeletingOthers}
+                                                onClick={() => handleDeleteSession(session._id)}
+                                            >
+                                                {isDeletingSession === session._id ? "Revoking..." : "Revoke"}
+                                            </button>
+                                        )}
+                                    </article>
+                                );
+                            })}
+                        </div>
+
+                        {otherSessionsCount > 0 && (
+                            <div className={styles.sessionsFooter}>
+                                <p>
+                                    You can terminate all other sessions while keeping this device signed in.
+                                </p>
+                                <button
+                                    type="button"
+                                    className={styles.dangerButton}
+                                    disabled={isDeletingOthers || isDeletingSession !== null}
+                                    onClick={handleDeleteSessions}
+                                >
+                                    {isDeletingOthers ? "Signing out..." : "Sign out all other sessions"}
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
+            </section>
         </div>
     );
 }
