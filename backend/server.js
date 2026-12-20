@@ -9,11 +9,13 @@ const cors = require("cors");
 const multer = require("multer");
 const crypto = require("crypto");
 const path = require('path');
+const {UAParser} = require("ua-parser-js");
 const app = express();
 const PORT = process.env.PORT;
 const requireAuth = require("./middleware/authentication");
 const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
 const deleteFile = require("./util/files");
+
 
 app.use(cors({
     origin: "http://localhost:3000",
@@ -150,6 +152,21 @@ app.post("/login", async (req, res) => {
             return res.status(401).json({error: 'Invalid credentials'});
         }
         req.session.userId = user._id.toString();
+        const parser = new UAParser(req.headers['user-agent']);
+        const result = parser.getResult();
+
+        await getDB().collection('userSessions').insertOne({
+            userId: user._id,
+            sessionId: req.sessionID,
+            browser: result.browser.name,
+            browserVersion: result.browser.version,
+            os: result.os.name,
+            osVersion: result.os.version,
+            device: result.device.type || 'Desktop',
+            ip: req.ip,
+            createdAt: new Date(),
+            lastActiveAt: new Date()
+        });
         return res.status(200).json({message: 'Logged in successfully', user: {username: user.username, email: user.email, _id: user._id.toString()}});
         
     } catch (e) {
