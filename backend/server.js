@@ -249,6 +249,43 @@ app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
     }
 });
 
+app.patch("/password", requireAuth, async (req, res) => {
+    try {
+        const {currentPassword, newPassword, confirmPassword} = req.body;
+        const userId = req.session.userId;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(422).json({error: "All fields are required"});
+        }
+
+        if (!passwordPattern.test(newPassword)) {
+            return res.status(422).json({error: "New password does not meet requirements"});
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(422).json({error: "Passwords do not match"});
+        }
+
+        const user = await getDB().collection('users').findOne({_id: new ObjectId(userId)});
+
+        if (!user) return res.status(404).json({error: "User not found"});
+
+        const isMatch = await bcrypt.compare(currentPassword, user.password);
+        if (!isMatch) {
+            return res.status(422).json({error: "Current password is incorrect"});
+        }
+
+        const hashedNewPassword = await bcrypt.hash(newPassword, 12);
+        await getDB().collection('users').updateOne(
+            {_id: new ObjectId(userId)},
+            {$set: {password: hashedNewPassword}}
+        );
+
+        res.status(200).json({message: "Password updated successfully"});
+    } catch (e) {
+        res.status(500).json({error: e.message || 'Server error occurred'});
+    }
+});
 
 
 connectDB().then(() => {
