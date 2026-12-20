@@ -353,6 +353,30 @@ app.delete('/sessions/:sessionId', requireAuth, async (req, res) => {
     }
 });
 
+app.delete('/sessions', requireAuth, async (req, res) => {
+    try {
+        const sessions = await db.collection('userSessions').find({
+            userId: new ObjectId(req.session.userId),
+            sessionId: {$ne: req.sessionID}
+        }).toArray();
+
+        const sessionIds = sessions.map(s => s.sessionId);
+
+        await getDB().collection('sessions').deleteMany({
+            _id: {$in: sessionIds}
+        });
+
+        await getDB().collection('userSessions').deleteMany({
+            userId: new ObjectId(req.session.userId),
+            sessionId: {$ne: req.sessionID}
+        });
+
+        res.status(204).json({message: 'Sessions terminated successfully'});
+
+    } catch (error) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to delete sessions"});
+    }
+});
 
 
 connectDB().then(() => {
