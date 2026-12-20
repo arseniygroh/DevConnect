@@ -6,12 +6,15 @@ export default function SecurityPage() {
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
-    
+
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
     const {csrfToken} = useAuth();
+
+    
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -98,6 +101,7 @@ export default function SecurityPage() {
                     {isSubmitting ? "Updating..." : "Update"}
                 </button>
             </form>
+
         </div>
     );
 }
