@@ -83,8 +83,6 @@ const uploadAvatar = (req, res, next) => {
 };
 
 
-
-
 app.post("/register", async (req, res) => {
     try {
         const {username, email, password, confirmPassword} = req.body;
@@ -303,6 +301,33 @@ app.patch("/password", requireAuth, async (req, res) => {
         res.status(500).json({error: e.message || 'Server error occurred'});
     }
 });
+
+app.get("/sessions", requireAuth, async (req, res) => {
+    try {
+        const activeSessions = await getDB().collection('sessions').find({
+            expires: {$gt: new Date()},
+            session: {$regex: `"userId":"${req.session.userId}"`}
+        }).toArray();
+
+        const activeSessionIds = activeSessions.map(s => s._id);
+
+        const userSessions = await db.collection('userSessions').find({
+            sessionId: {$in: activeSessionIds}
+        }).toArray();
+
+        const formattedSessions = userSessions.map(info => {
+            return {
+                ...info,
+                isCurrent: info.sessionId === req.sessionID
+            }
+        });
+
+        res.status(200).json({sessions: formattedSessions});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to get sessions"});
+    }
+});
+
 
 
 connectDB().then(() => {
