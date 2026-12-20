@@ -311,7 +311,7 @@ app.get("/sessions", requireAuth, async (req, res) => {
 
         const activeSessionIds = activeSessions.map(s => s._id);
 
-        const userSessions = await db.collection('userSessions').find({
+        const userSessions = await getDB().collection('userSessions').find({
             sessionId: {$in: activeSessionIds}
         }).toArray();
 
@@ -325,6 +325,31 @@ app.get("/sessions", requireAuth, async (req, res) => {
         res.status(200).json({sessions: formattedSessions});
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to get sessions"});
+    }
+});
+
+app.delete('/sessions/:sessionId', requireAuth, async (req, res) => {
+    try {
+        const session = await getDB().collection('userSessions').findOne({
+            _id: new ObjectId(req.params.sessionId),
+            userId: new ObjectId(req.session.userId)
+        });
+
+        if (!session) return res.status(404).json({error: "Session not found"});
+        
+
+        await getDB().collection('sessions').deleteOne({
+            _id: session.sessionId
+        });
+
+        await getDB().collection('userSessions').deleteOne({
+            _id: session._id
+        });
+
+        res.status(204).json({message: 'Session terminated successfully'});
+
+    } catch (error) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to delete session"});
     }
 });
 
