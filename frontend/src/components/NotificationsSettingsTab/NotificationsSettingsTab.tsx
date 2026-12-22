@@ -37,7 +37,7 @@ export default function NotificationsSettingsTab() {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error);
 
-                setNotifications(data.notificationsSettings);
+                setNotifications(data.notificationsSettings || initial);
                 
             } catch(e: any) {
                 setError(e.message);

@@ -121,6 +121,15 @@ app.post("/register", async (req, res) => {
                 github: "",
                 linkedin: ""
             },
+            settings: {
+                notifications: {
+                    messagesAndMentions: true,
+                    projectsAndTeams: true,
+                    tasks: true,
+                    deliveryPreference: "in-app",
+                    doNotDisturb: false
+                }
+            },
             skills: [],
             createdAt: new Date(),
             updatedAt: new Date()
@@ -348,7 +357,7 @@ app.delete('/sessions/:sessionId', requireAuth, async (req, res) => {
 
         res.status(204).json({message: 'Session terminated successfully'});
 
-    } catch (error) {
+    } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to delete session"});
     }
 });
@@ -373,11 +382,24 @@ app.delete('/sessions', requireAuth, async (req, res) => {
 
         res.status(204).json({message: 'Sessions terminated successfully'});
 
-    } catch (error) {
+    } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to delete sessions"});
     }
 });
 
+
+app.get("/settings/notifications", requireAuth, async (req, res) => {
+    try {
+        const user = await getDB().collection('users').findOne(
+            {_id: new ObjectId(req.session.userId)},
+            {projection: {"settings.notifications": true}}
+        );
+        if (!user) return res.status(404).json({error: "User not found"});        
+        res.status(200).json({notificationsSettings: user.settings.notifications});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to fetch notifications settings"});   
+    }
+});
 
 connectDB().then(() => {
     app.listen(PORT, () => {
