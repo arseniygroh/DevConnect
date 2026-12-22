@@ -416,16 +416,16 @@ app.put("/settings/notifications", requireAuth, async (req, res) => {
         const booleanFields = [messagesAndMentions, projectsAndTeams, tasks, doNotDisturb];
 
         if (!booleanFields.every(value => typeof value === "boolean")) {
-            return res.status(400).json({error: "Invalid notification settings"});
+            return res.status(422).json({error: "Invalid notification settings"});
         }
 
         if (!["in-app", "email", "muted"].includes(deliveryPreference)) {
-            return res.status(400).json({error: "Invalid delivery preference"});
+            return res.status(422).json({error: "Invalid delivery preference"});
         }
 
         if (doNotDisturb && 
             (messagesAndMentions || projectsAndTeams || tasks || deliveryPreference !== "muted")) {
-            return res.status(400).json({error: "Invalid settings when Do Not Disturb is enabled"});
+            return res.status(422).json({error: "Invalid settings when Do Not Disturb is enabled"});
         }
         
         const updateFields = {
@@ -458,6 +458,51 @@ app.get("/settings/privacy", requireAuth, async (req, res) => {
         );
         if (!user) return res.status(404).json({error: "User not found"});        
         res.status(200).json({privacySettings: user.settings.privacy});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to fetch privacy settings"});   
+    }
+});
+
+app.put("/settings/privacy", requireAuth, async (req, res) => {
+    try {
+        const {incognito, profileViewedBy, emailVisibleBy, onlineStatus, messagedBy, isInvitable} = req.body;
+        const booleanFields = [incognito, onlineStatus, isInvitable];
+
+        if (!booleanFields.every(field => typeof field === "boolean")) {
+            return res.status(422).json({error: "Invalid input"});
+        }
+
+        if (!["everyone", "devconnectMembers", "teammates"].includes(profileViewedBy)) {
+            return res.status(422).json({error: "Invalid input"});
+        }
+
+        if (!["everyone", "hidden", "teammates"].includes(emailVisibleBy)) {
+            return res.status(422).json({error: "Invalid input"});
+        }
+
+        if (!["everyone", "teammates"].includes(messagedBy)) {
+            return res.status(422).json({error: "Invalid input"});
+        }
+
+        const updateFields = {
+            "settings.privacy.incognito": incognito,
+            "settings.privacy.profileViewedBy": profileViewedBy,
+            "settings.privacy.emailVisibleBy": emailVisibleBy,
+            "settings.privacy.onlineStatus": onlineStatus,
+            "settings.privacy.messagedBy": messagedBy,
+            "settings.privacy.isInvitable": isInvitable,
+            updatedAt: new Date()
+        };        
+
+        const result = await getDB().collection("users").updateOne(
+            {_id: new ObjectId(req.session.userId)},
+            {$set: updateFields}
+        );      
+
+        if (result.matchedCount === 0) return res.status(404).json({error: "User not found"});
+        
+        res.status(200).json({message: "Updated successfully"});
+
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to fetch privacy settings"});   
     }
