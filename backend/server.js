@@ -128,6 +128,14 @@ app.post("/register", async (req, res) => {
                     tasks: true,
                     deliveryPreference: "in-app",
                     doNotDisturb: false
+                },
+                privacy: {
+                    incognito: false,
+                    profileViewedBy: "everyone",
+                    emailVisibleBy: "everyone",
+                    onlineStatus: true,
+                    messagedBy: "everyone",
+                    isInvitable: true
                 }
             },
             skills: [],
@@ -439,6 +447,19 @@ app.put("/settings/notifications", requireAuth, async (req, res) => {
         res.status(200).json({message: "Updated successfully"});
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to update notifications settings"});   
+    }
+});
+
+app.get("/settings/privacy", requireAuth, async (req, res) => {
+    try {
+        const user = await getDB().collection('users').findOne(
+            {_id: new ObjectId(req.session.userId)},
+            {projection: {"settings.privacy": true}}
+        );
+        if (!user) return res.status(404).json({error: "User not found"});        
+        res.status(200).json({privacySettings: user.settings.privacy});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to fetch privacy settings"});   
     }
 });
 
