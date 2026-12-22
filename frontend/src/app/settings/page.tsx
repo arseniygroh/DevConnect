@@ -8,6 +8,7 @@ import styles from "./page.module.css";
 import SecurityPage from "@/components/SecurityPage/SecurityPage";
 import NotificationsSettingsTab from "@/components/NotificationsSettingsTab/NotificationsSettingsTab";
 import PrivacyTab from "@/components/PrivacyTab/PrivacyTab";
+import DangerZoneTab from "@/components/DangerZoneTab/DangerZoneTab";
 
 
 const settingsOptions: SettingOption[] = [
@@ -38,7 +39,7 @@ const content: Record<string, ComponentType> = {
     "Security & Sessions": SecurityPage,
     "Notifications": NotificationsSettingsTab,
     "Privacy & Visibility": PrivacyTab,
-    //TODO
+    "Danger Zone": DangerZoneTab
 };
 
 export default function SettingsPage() {
