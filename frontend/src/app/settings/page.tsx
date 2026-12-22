@@ -7,6 +7,7 @@ import { ComponentType, useState } from "react";
 import styles from "./page.module.css";
 import SecurityPage from "@/components/SecurityPage/SecurityPage";
 import NotificationsSettingsTab from "@/components/NotificationsSettingsTab/NotificationsSettingsTab";
+import PrivacyTab from "@/components/PrivacyTab/PrivacyTab";
 
 
 const settingsOptions: SettingOption[] = [
@@ -35,7 +36,8 @@ const settingsOptions: SettingOption[] = [
 const content: Record<string, ComponentType> = {
     "Profile": ProfileSettings,
     "Security & Sessions": SecurityPage,
-    "Notifications": NotificationsSettingsTab
+    "Notifications": NotificationsSettingsTab,
+    "Privacy & Visibility": PrivacyTab,
     //TODO
 };
 

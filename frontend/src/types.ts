@@ -41,3 +41,12 @@ export type NotificationsSettings = {
     deliveryPreference: "in-app" | "email" | "muted";
     doNotDisturb: boolean;
 }
+
+export type PrivacySettings = {
+    incognito: boolean;
+    profileViewedBy: "everyone" | "devconnectMembers" | "teammates";
+    emailVisibleBy: "everyone" | "hidden" | "teammates";
+    onlineStatus: boolean;
+    messagedBy: "everyone" | "teammates";
+    isInvitable: boolean;
+}
