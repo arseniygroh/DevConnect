@@ -401,6 +401,47 @@ app.get("/settings/notifications", requireAuth, async (req, res) => {
     }
 });
 
+app.put("/settings/notifications", requireAuth, async (req, res) => {
+    try {
+        const {messagesAndMentions, projectsAndTeams, tasks, deliveryPreference, doNotDisturb} = req.body;
+        
+        const booleanFields = [messagesAndMentions, projectsAndTeams, tasks, doNotDisturb];
+
+        if (!booleanFields.every(value => typeof value === "boolean")) {
+            return res.status(400).json({error: "Invalid notification settings"});
+        }
+
+        if (!["in-app", "email", "muted"].includes(deliveryPreference)) {
+            return res.status(400).json({error: "Invalid delivery preference"});
+        }
+
+        if (doNotDisturb && 
+            (messagesAndMentions || projectsAndTeams || tasks || deliveryPreference !== "muted")) {
+            return res.status(400).json({error: "Invalid settings when Do Not Disturb is enabled"});
+        }
+        
+        const updateFields = {
+            "settings.notifications.messagesAndMentions": messagesAndMentions,
+            "settings.notifications.projectsAndTeams": projectsAndTeams,
+            "settings.notifications.tasks": tasks,
+            "settings.notifications.deliveryPreference": deliveryPreference,
+            "settings.notifications.doNotDisturb": doNotDisturb,
+            updatedAt: new Date()
+        };
+
+        const result = await getDB().collection("users").updateOne(
+            {_id: new ObjectId(req.session.userId)},
+            {$set: updateFields}
+        );      
+
+        if (result.matchedCount === 0) return res.status(404).json({error: "User not found"});
+        
+        res.status(200).json({message: "Updated successfully"});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to update notifications settings"});   
+    }
+});
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);
