@@ -33,3 +33,11 @@ export interface DetailedSession {
     lastActiveAt: string;
     isCurrent: boolean;
 }
+
+export type NotificationsSettings = {
+    messagesAndMentions: boolean;
+    projectsAndTeams: boolean;
+    tasks: boolean;
+    deliveryPreference: "in-app" | "email" | "muted";
+    doNotDisturb: boolean;
+}
