@@ -51,11 +51,11 @@ export function AuthProvider({children}: {children: ReactNode}) {
         .then(res => res.json())
         .then(data => {
             if (data.hasOwnProperty("error")) {
-                alert(data.error);
-                return;
+                throw new Error(data.error);
             }
-            setUser(null);
+            return reHydrateUser();
         })
+        .then(() => console.log("User rehydrated"))
         .catch(err => alert("Something wrong with your connection"))
     }
 

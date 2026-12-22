@@ -77,7 +77,7 @@ export default function ProfileSettings() {
         }
     }
   
-    const avatarSrc = preview ?? `http://localhost:5000/${user!.profile.avatar}` ?? "/avatars/default-avatar.jpg";
+    const avatarSrc = preview ?? (user!.profile.avatar ? `http://localhost:5000/${user!.profile.avatar}` : "/avatars/default-avatar.jpg");
     
     return (
         <div className={styles.root}>

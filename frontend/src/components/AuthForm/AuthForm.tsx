@@ -16,9 +16,9 @@ export default function AuthForm({isLogin}: {isLogin: boolean}) {
         setIsSubmitting(true);
 
         const url = `http://localhost:5000/${isLogin ? "login" : "register"}`;
+        const form = e.target as HTMLFormElement;
         try {
-            
-            const formData = new FormData(e.target as HTMLFormElement);
+            const formData = new FormData(form);
             const data = Object.fromEntries(formData);
 
             if (!isLogin && data.password !== data.confirmPassword) {
@@ -31,7 +31,7 @@ export default function AuthForm({isLogin}: {isLogin: boolean}) {
                   "Content-Type": "application/json",
                   "X-CSRF-Token": csrfToken
                 },
-                ...(isLogin && {credentials: "include"}),
+                credentials: "include",
                 body: JSON.stringify(data),
             });
 
@@ -39,6 +39,7 @@ export default function AuthForm({isLogin}: {isLogin: boolean}) {
             if (!res.ok) throw new Error(resData.error || "Something went wrong");
 
             alert(resData.message);
+            form.reset();
             if (isLogin) {
                 await reHydrateUser();
                 router.push("/");

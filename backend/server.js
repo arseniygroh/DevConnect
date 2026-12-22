@@ -199,23 +199,25 @@ app.post('/logout', (req, res) => {
     });
 });
 
-app.get('/me', requireAuth, async (req, res) => {
+app.get('/me', async (req, res) => {
     try {
+        if (!req.session.userId) {
+            return res.status(200).json({user: null, csrfToken: req.session.csrfToken});
+        }
+
         const user = await getDB().collection('users').findOne(
             {_id: new ObjectId(req.session.userId)},
             {projection: {password: false}}
         );
+
         if (!user) {
             delete req.session.userId;
-        
-            return res.status(401).json({
-                error: 'Please log in.',
-                csrfToken: req.session.csrfToken
-            });
+            return res.status(200).json({user: null, csrfToken: req.session.csrfToken});
         }
+
         return res.status(200).json({user, csrfToken: req.session.csrfToken});
     } catch (err) {
-        res.status(500).json({error: err.message || 'Server error occured'});
+        return res.status(500).json({error: 'Server error occurred'});
     }
 });
 
@@ -505,6 +507,35 @@ app.put("/settings/privacy", requireAuth, async (req, res) => {
 
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to fetch privacy settings"});   
+    }
+});
+
+// TODO: remove user references from projects, teams, tasks, messages, and notifications
+app.delete("/account", requireAuth, async (req, res) => {
+    try {
+        const {password} = req.body;
+        
+        const user = await getDB().collection('users').findOne({_id: new ObjectId(req.session.userId)});
+        if (!user) return res.status(404).json({error: "User not found"}); 
+
+        if (typeof password !== "string" || !password) {
+            return res.status(422).json({error: "Password is missing"});
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+
+        if (!isMatch) return res.status(422).json({error: "Invalid password"});
+
+        await getDB().collection("users").deleteOne({_id: new ObjectId(req.session.userId)});
+        await getDB().collection("sessions").deleteMany({session: {$regex: `"userId":"${req.session.userId}"`}});
+        await getDB().collection("userSessions").deleteMany({userId: new ObjectId(req.session.userId)});
+        if (user.profile.avatar) await deleteFile(user.profile.avatar);
+
+        res.clearCookie('devconnect.sid');
+
+        res.status(200).json({message: "User deleted successfully"});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to delete your account"});  
     }
 });
 

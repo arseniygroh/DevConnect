@@ -109,7 +109,7 @@ function UserMenu({user, onLogout}: {user: User; onLogout: () => void}) {
     return (
         <div className={styles.menuWrap} ref={ref}>
             <button className={styles.avatar} onClick={() => setOpen(prev => !prev)}>
-                <Image src={`http://localhost:5000/${user.profile.avatar}` || "/avatars/default-avatar.jpg"} unoptimized width={48} height={48} alt={user.username} />
+                <Image src={user.profile.avatar ? `http://localhost:5000/${user.profile.avatar}` : "/avatars/default-avatar.jpg"} unoptimized width={48} height={48} alt={user.username} />
             </button>
             {open && (
                 <div className={styles.menu}>

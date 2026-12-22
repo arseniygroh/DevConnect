@@ -69,7 +69,7 @@ export default function SettingsPage() {
                 <header className={styles.profile}>
                     <div>
                         <Image 
-                            src={`http://localhost:5000/${user!.profile.avatar}` || "/avatars/default-avatar.jpg"} 
+                            src={user!.profile.avatar ? `http://localhost:5000/${user!.profile.avatar}` : "/avatars/default-avatar.jpg"} 
                             unoptimized 
                             width={48}
                             height={48} 
