@@ -3,6 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { NotificationsSettings } from "@/types";
 import { useEffect, useState } from "react";
 import { ClipLoader } from 'react-spinners';
+import styles from "./NotificationsSettings.module.css";
 
 const initial: NotificationsSettings = {
     messagesAndMentions: true,
@@ -100,7 +101,7 @@ export default function NotificationsSettingsTab() {
 
     if (isFetching) {
         return (
-            <div role="status" aria-live="polite">
+            <div className={styles.loading} role="status" aria-live="polite">
                 <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
                 <p>Fetching settings...</p>
             </div>
@@ -108,9 +109,9 @@ export default function NotificationsSettingsTab() {
     }
 
     return (
-        <div>
-            {error && <p>{error}</p>}
-            <form onSubmit={handleSubmit} action="">
+        <div className={styles.root}>
+            {error && <p className={styles.error}>{error}</p>}
+            <form className={styles.form} onSubmit={handleSubmit}>
                 <div>
                     <h3>Activity Toggles</h3>
                     <div>
@@ -152,7 +153,7 @@ export default function NotificationsSettingsTab() {
                         value={notifications.deliveryPreference}
                         onChange={(e) => handleInputChange(e.target.name as keyof NotificationsSettings, e.target.value)} 
                     >
-                        <option defaultValue="in-app">In-app</option>
+                        <option value="in-app">In-app</option>
                         <option value="email">Email</option>
                         <option value="muted">Muted</option>
                     </select>
