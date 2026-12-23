@@ -3,6 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PrivacySettings } from "@/types";
 import { ClipLoader } from 'react-spinners';
 import { useEffect, useState } from "react";
+import styles from "./PrivacySettings.module.css";
 
 const initial: PrivacySettings = {
     incognito: false,
@@ -89,7 +90,7 @@ export default function PrivacyTab() {
 
     if (isFetching) {
         return (
-            <div role="status" aria-live="polite">
+            <div className={styles.loading} role="status" aria-live="polite">
                 <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
                 <p>Fetching settings...</p>
             </div>
@@ -98,9 +99,9 @@ export default function PrivacyTab() {
 
 
     return (
-        <div>
-            {error && <p>{error}</p>}
-            <form onSubmit={handleSubmit} action="">
+        <div className={styles.root}>
+            {error && <p className={styles.error}>{error}</p>}
+            <form className={styles.form} onSubmit={handleSubmit} action="">
                 <div>
                     <h3>Discoverability</h3>
                     <div>
