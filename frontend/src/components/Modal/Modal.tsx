@@ -1,5 +1,6 @@
 "use client";
 import { MouseEvent, ReactNode, useEffect, useRef } from "react";
+import styles from "./Modal.module.css";
 
 type Props = {
     isOpen: boolean;
@@ -30,18 +31,19 @@ export default function Modal({isOpen, title, onClose, children}: Props) {
 
     return (
         <dialog
+            className={styles.dialog}
             ref={dialogRef}
             aria-labelledby="modal-title"
             onClose={onClose}
             onClick={handleBackdropClick}
         >
-            <header>
+            <header className={styles.header}>
                 <h3 id="modal-title">{title}</h3>
-                <button type="button" onClick={onClose} aria-label="Close modal">
+                <button className={styles.close} type="button" onClick={onClose} aria-label="Close modal">
                     x
                 </button>
             </header>
-            <div>{children}</div>
+            <div className={styles.body}>{children}</div>
         </dialog>
     );
 }
