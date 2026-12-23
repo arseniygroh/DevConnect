@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/components/Modal/Modal";
+import styles from "./DangerZone.module.css";
 
 export default function DangerZoneTab() {
     const {user, csrfToken, reHydrateUser} = useAuth();
@@ -66,9 +67,9 @@ export default function DangerZoneTab() {
     if (!user) return null;
 
     return (
-        <section>
+        <section className={styles.root}>
             <h2>Danger Zone</h2>
-            <div>
+            <div className={styles.card}>
                 <div>
                     <h3>Delete account</h3>
                     <p>
@@ -76,7 +77,7 @@ export default function DangerZoneTab() {
                         sessions. This action cannot be undone.
                     </p>
                 </div>
-                <button type="button" onClick={openModal}>
+                <button className={styles.dangerButton} type="button" onClick={openModal}>
                     Delete account
                 </button>
             </div>
@@ -85,51 +86,46 @@ export default function DangerZoneTab() {
                 title="Confirm account deletion"
                 onClose={closeModal}
             >
-                <p>
-                    This will permanently remove your account and sign you out on all
-                    devices. Type <strong>{requiredPhrase}</strong> and enter your
-                    current password to confirm.
-                </p>
-                {error && <p>{error}</p>}
-                <form onSubmit={handleDeleteAccount} action="">
-                    <div>
-                        <label htmlFor="confirm-phrase">
-                            Type {requiredPhrase} to confirm
-                        </label>
-                        <input
-                            id="confirm-phrase"
-                            type="text"
-                            value={confirmText}
-                            onChange={e => setConfirmText(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div>
-                        <label htmlFor="delete-password">Current password</label>
-                        <input
-                            id="delete-password"
-                            type="password"
-                            value={password}
-                            onChange={e => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div>
-                        <button
-                            type="button"
-                            onClick={closeModal}
-                            disabled={isDeleting}
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={!canDelete || isDeleting}
-                        >
-                            {isDeleting ? "Deleting..." : "Permanently delete account"}
-                        </button>
-                    </div>
-                </form>
+                <div className={styles.modalContent}>
+                    <p className={styles.modalText}>
+                        This will permanently remove your account and sign you out on all
+                        devices. Type <strong>{requiredPhrase}</strong> and enter your
+                        current password to confirm.
+                    </p>
+                    {error && <p className={styles.error}>{error}</p>}
+                    <form className={styles.form} onSubmit={handleDeleteAccount} action="">
+                        <div>
+                            <label htmlFor="confirm-phrase">
+                                Type {requiredPhrase} to confirm
+                            </label>
+                            <input
+                                id="confirm-phrase"
+                                type="text"
+                                value={confirmText}
+                                onChange={e => setConfirmText(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="delete-password">Current password</label>
+                            <input
+                                id="delete-password"
+                                type="password"
+                                value={password}
+                                onChange={e => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className={styles.actions}>
+                            <button type="button" className={styles.secondaryButton} onClick={closeModal} disabled={isDeleting}>
+                                Cancel
+                            </button>
+                            <button type="submit" className={styles.dangerSolid} disabled={!canDelete || isDeleting}>
+                                {isDeleting ? "Deleting..." : "Permanently delete account"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </Modal>
         </section>
     );
