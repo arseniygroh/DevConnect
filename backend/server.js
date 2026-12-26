@@ -191,6 +191,18 @@ app.post("/login", async (req, res) => {
             createdAt: new Date(),
             lastActiveAt: new Date()
         });
+
+        if (user.passResetToken && user.passResetExpires) {
+            await getDB().collection("users").updateOne(
+                {_id: user._id}, {
+                    $unset: {
+                        passResetToken: "",
+                        passResetExpires: "",
+                    },
+                }
+            );
+        }
+
         return res.status(200).json({message: 'Logged in successfully', user: {username: user.username, email: user.email, _id: user._id.toString()}});
         
     } catch (e) {
