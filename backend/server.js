@@ -597,6 +597,51 @@ app.post("/forgot-password", async (req, res) => {
 });
 
 
+app.post("/reset-password/:token", async (req, res) => {
+    try {
+        const token = req.params.token;
+        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+        const {password, confirmPassword} = req.body;
+
+        if (!passwordPattern.test(password)) {
+            return res.status(422).json({error: "Invalid password. It must be at least 8 chars long and must contain lowercase, uppercase character and a digit"});
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(422).json({error: "Passwords must match"});
+        }
+
+        const user = await getDB().collection("users").findOne({passResetToken: hashedToken});
+
+        if (!user) {
+            return res.status(400).json({ error: "Invalid or expired reset token" });
+        }
+
+        if (!user.passResetExpires || new Date() > new Date(user.passResetExpires)) {
+            return res.status(400).json({ error: "Token has expired" });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+
+        await getDB().collection("users").updateOne(
+            {_id: user._id}, {
+                $set: {
+                    password: hashedPassword,
+                },
+                $unset: {
+                    passResetToken: "",
+                    passResetExpires: "",
+                },
+            }
+        );
+        
+        res.status(200).json({message: "Password has been reset successfully"});
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred"});
+    }
+
+});
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);
