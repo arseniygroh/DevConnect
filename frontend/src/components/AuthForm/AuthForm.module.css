@@ -4,6 +4,9 @@
     padding: 28px;
     border: 1px solid #8884;
     border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
 }
   
 .wrapper form,
