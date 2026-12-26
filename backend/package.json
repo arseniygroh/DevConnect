@@ -18,6 +18,7 @@
     "express-session": "^1.19.0",
     "mongodb": "^7.10.0",
     "multer": "^2.5.0",
+    "nodemailer": "^11.4.0",
     "ua-parser-js": "^2.0.11"
   }
 }

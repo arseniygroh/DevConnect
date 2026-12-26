@@ -539,6 +539,15 @@ app.delete("/account", requireAuth, async (req, res) => {
     }
 });
 
+
+app.post("/forgot-password", async (req, res) => {
+    try {
+        
+    } catch(e) {
+        res.status(500).json({error: e.message || "Server error occurred"}); 
+    }
+});
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);
