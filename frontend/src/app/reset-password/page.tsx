@@ -2,6 +2,7 @@
 import { useAuth } from "@/context/AuthContext";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import styles from "./page.module.css";
 
 
 export default function ResetPasswordPage() {
@@ -55,15 +56,13 @@ export default function ResetPasswordPage() {
     }
 
     return (
-        <div>
+        <div className={styles.root}>
             <header>
                 <h1>Set new password</h1>
-                <p>
-                    Enter your new password below.
-                </p>
-                {error && <p>{error}</p>}
+                <p>Enter your new password below.</p>
+                {error && <p className={styles.error}>{error}</p>}
             </header>
-            <form onSubmit={handleSubmit}>
+            <form className={styles.form} onSubmit={handleSubmit}>
                 <div>
                     <label htmlFor="password">New Password</label>
                     <input
