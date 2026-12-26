@@ -15,6 +15,7 @@ const PORT = process.env.PORT;
 const requireAuth = require("./middleware/authentication");
 const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
 const deleteFile = require("./util/files");
+const nodemailer = require("nodemailer");
 
 
 app.use(cors({
@@ -81,6 +82,14 @@ const uploadAvatar = (req, res, next) => {
         next();
     });
 };
+
+const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+    },
+});
 
 
 app.post("/register", async (req, res) => {
@@ -542,11 +551,51 @@ app.delete("/account", requireAuth, async (req, res) => {
 
 app.post("/forgot-password", async (req, res) => {
     try {
-        
-    } catch(e) {
-        res.status(500).json({error: e.message || "Server error occurred"}); 
+        const {email} = req.body;
+
+        if (!emailPattern.test(email)) {
+            return res.status(422).json({error: "Invalid email format"});
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const token = crypto.randomBytes(32).toString("hex");
+        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+        const passResetExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+        const result = await getDB().collection("users").updateOne(
+            {email: normalizedEmail}, {
+                $set: {
+                    passResetToken: hashedToken,
+                    passResetExpires,
+                },
+            }
+        );
+
+        if (result.matchedCount === 0) {
+            return res.status(200).json({message: "If that email exists, a reset link has been sent"});
+        }
+
+        const html = `
+            <h1>Password Reset</h1>
+            <p>
+                You requested a password reset. Click this <a href="http://localhost:3000/reset-password?token=${token}" target="_blank">link</a> to set a new password.
+            </p>
+            <p>This link will expire in 15 minutes.</p>
+        `;
+
+        await transporter.sendMail({
+            from: `"DevConnect" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: "Password reset request",
+            html,
+        });
+
+        return res.status(200).json({message: "If that email exists, a reset link has been sent"});
+    } catch (e) {
+        return res.status(500).json({error: e.message || "Server error occurred"});
     }
 });
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {
