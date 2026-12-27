@@ -654,6 +654,15 @@ app.post("/reset-password/:token", async (req, res) => {
 
 });
 
+app.get("/developers", async (req, res) => {
+    try {
+        
+
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to fetch developers"});
+    }
+});
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);
