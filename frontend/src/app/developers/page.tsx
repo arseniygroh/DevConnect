@@ -7,14 +7,15 @@ import styles from "./page.module.css";
 import { User } from "@/types";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import Pagination from "@/components/Pagination/Pagination";
 
 
 export default function DevelopersPage() {
     const {csrfToken} = useAuth();
     const [page, setPage] = useState(1);
     const query = useQuery({
-        queryKey: ['developers'], 
+        queryKey: ['developers', page], 
         queryFn: async () => {
             const res = await fetch(`http://localhost:5000/developers?page=${page}`, {
                 credentials: "include",
@@ -28,6 +29,9 @@ export default function DevelopersPage() {
         },
         staleTime: 1000 * 60 * 5
     });
+
+    const handleNext = useCallback(() => setPage(prev => prev + 1), []);
+    const handlePrev = useCallback(() => setPage(prev => prev - 1), []);
 
     if (query.isLoading) {
         return (
@@ -125,6 +129,14 @@ export default function DevelopersPage() {
                     )
                 })}
             </div>
+            <Pagination 
+                page={page} 
+                totalPages={query.data.totalPages}  
+                hasNext={query.data.hasNext}
+                hasPrevious={query.data.hasPrevious}
+                handleNext={handleNext}
+                handlePrev={handlePrev}
+            />
         </section>
     );
 }
