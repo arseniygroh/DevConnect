@@ -5,17 +5,18 @@ import { ClipLoader } from 'react-spinners';
 import { ArrowUpRight, Code2 } from "lucide-react";
 import styles from "./page.module.css";
 import { User } from "@/types";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 
 
 export default function DevelopersPage() {
     const {csrfToken} = useAuth();
-    const router = useRouter();
+    const [page, setPage] = useState(1);
     const query = useQuery({
         queryKey: ['developers'], 
         queryFn: async () => {
-            const res = await fetch("http://localhost:5000/developers", {
+            const res = await fetch(`http://localhost:5000/developers?page=${page}`, {
                 credentials: "include",
                 headers: {
                     "X-CSRF-Token": csrfToken
@@ -73,10 +74,10 @@ export default function DevelopersPage() {
                 {developers.map((developer: Omit<User, "settings" | "email">) => {
                     const avatarSrc = developer.profile.avatar ? `http://localhost:5000/${developer.profile.avatar}` : "/avatars/default-avatar.jpg";
                     return (
-                        <article
+                        <Link
                             key={developer._id}
                             className={styles.card}
-                            onClick={() => router.push(`/developer/${developer._id}`)}
+                            href={`/developer/${developer._id}`}
                         >
                             <div className={styles.cardTop}>
                                 <div className={styles.avatar}>
@@ -120,7 +121,7 @@ export default function DevelopersPage() {
                                 <span>View profile</span>
                                 <ArrowUpRight size={16} />
                             </div>
-                        </article>
+                        </Link>
                     )
                 })}
             </div>
