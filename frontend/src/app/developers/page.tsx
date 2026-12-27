@@ -66,7 +66,7 @@ export default function DevelopersPage() {
                     <p>Find developers and connect with them.</p>
                 </div>
                 <span className={styles.count}>
-                    {developers.length} developers
+                    {query.data.totalDevelopers} developers
                 </span>
             </header>
             <div className={styles.grid}>

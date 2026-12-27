@@ -654,14 +654,51 @@ app.post("/reset-password/:token", async (req, res) => {
 
 });
 
+
 app.get("/developers", async (req, res) => {
     try {
-        
+        const page = Number.parseInt(req.query.page, 10) || 1;
+        const limit = 10;
+
+        if (page < 1) {
+            return res.status(400).json({error: "Page must be a positive number"});
+        }
+
+        const totalDevelopers = await getDB()
+            .collection("users")
+            .countDocuments({"settings.privacy.incognito": false});
+
+        const totalPages = Math.ceil(totalDevelopers / limit);
+
+        const developers = await getDB()
+            .collection("users")
+            .find({"settings.privacy.incognito": false}, {
+                projection: {
+                    username: 1,
+                    "profile.avatar": 1,
+                    skills: 1
+                }
+            })
+            .sort({createdAt: -1, _id: 1})
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray();
+
+        res.status(200).json({
+            developers,
+            page,
+            limit,
+            totalDevelopers,
+            totalPages,
+            hasNext: page < totalPages,
+            hasPrevious: page > 1
+        });
 
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to fetch developers"});
     }
 });
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {
