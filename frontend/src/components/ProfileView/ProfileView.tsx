@@ -9,6 +9,7 @@ import {
     MessageSquare,
     Pencil,
     UserPlus,
+    UserLock
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { User } from "@/types";
@@ -19,6 +20,7 @@ import Image from 'next/image';
 type Props = {
     userId?: string;
 };
+type VisibilityScope = "everyone" | "devconnectMembers" | "teammates" | "hidden";
 
 export default function ProfileView({userId}: Props) {
     const authContext = useAuth();
@@ -56,6 +58,32 @@ export default function ProfileView({userId}: Props) {
         fetchDeveloper();
 
     }, [userId]);
+
+    // TODO: Take users being teammates into account
+
+    const canView = (scope?: VisibilityScope) => {
+        if (!userId) return true;
+        if (!scope || scope === "hidden") return false;
+        if (scope === "everyone") return true;
+        if (scope === "devconnectMembers") return Boolean(authContext.user);
+        return false;
+    };
+
+    const isProfileVisible = canView(user?.settings.privacy.profileViewedBy);
+    const isEmailVisible = canView(user?.settings.privacy.emailVisibleBy);
+
+    
+    if (userId && !isFetching && !isProfileVisible) {
+        return (
+            <div className={styles.stateScreen} role="status">
+                <UserLock size={48} color='#4f46e5' />
+                <p className={styles.stateText}>Hey, it seems that this developer has turned off profile visibility</p>
+                <Link href="/developers" className={styles.secondaryBtn}>
+                    Back to Developers
+                </Link>
+            </div>
+        )
+    }
 
 
     if (isFetching) {
@@ -117,7 +145,7 @@ export default function ProfileView({userId}: Props) {
                                 <Calendar size={15} />
                                 Member since {memberSince}
                             </span>
-                            {!userId && (
+                            {isEmailVisible && (
                                 <span className={styles.metaItem}>
                                     <Mail size={15} />
                                     {user.email}
