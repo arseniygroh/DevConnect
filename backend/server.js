@@ -702,6 +702,9 @@ app.get("/developers", async (req, res) => {
 app.get("/developers/:userId", async (req, res) => {
     try {
         const userId = new ObjectId(req.params.userId);
+        const viewerId = req.session?.userId;
+        const isAuthenticated = Boolean(viewerId);
+        const isOwnProfile = viewerId && viewerId === userId.toString();
 
         const user = await getDB().collection("users").findOne(
             {_id: userId}, 
@@ -710,8 +713,23 @@ app.get("/developers/:userId", async (req, res) => {
 
         if (!user) return res.status(404).json({error: "User not found"});
 
-        res.status(200).json({user});
-        
+        const canView = (scope) => {
+            if (isOwnProfile) return true;
+            if (!scope || scope === "hidden") return false;
+            if (scope === "everyone") return true;
+            if (scope === "devconnectMembers") return isAuthenticated;
+            return false;
+        };
+
+        const isEmailVisible = canView(user.settings.privacy.emailVisibleBy);
+
+        const formattedUser = {
+            ...user,
+            email: isEmailVisible ? user.email : null
+        };
+
+        res.status(200).json({user: formattedUser});
+
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to fetch a developer"});
     }

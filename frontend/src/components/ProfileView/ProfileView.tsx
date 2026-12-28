@@ -60,9 +60,10 @@ export default function ProfileView({userId}: Props) {
     }, [userId]);
 
     // TODO: Take users being teammates into account
+    const isOwnProfile = !userId || authContext.user?._id === userId;    
 
     const canView = (scope?: VisibilityScope) => {
-        if (!userId) return true;
+        if (isOwnProfile) return true;
         if (!scope || scope === "hidden") return false;
         if (scope === "everyone") return true;
         if (scope === "devconnectMembers") return Boolean(authContext.user);
@@ -181,7 +182,7 @@ export default function ProfileView({userId}: Props) {
                     </div>
                 </div>
                 <div className={styles.actions}>
-                    {!userId ? (
+                    {isOwnProfile ? (
                         <Link href="/settings" className={styles.primaryBtn}>
                             <Pencil size={16} />
                             Edit profile
@@ -210,7 +211,7 @@ export default function ProfileView({userId}: Props) {
                         <p className={styles.bio}>{user.profile.bio}</p>
                     ) : (
                         <p className={styles.empty}>
-                            {!userId ? (
+                            {isOwnProfile ? (
                                 <>
                                 No bio added yet.
                                 <Link href="/settings" className={styles.inlineLink}>
@@ -236,7 +237,7 @@ export default function ProfileView({userId}: Props) {
                         </ul>
                     ) : (
                         <p className={styles.empty}>
-                            {!userId ? (
+                            {isOwnProfile ? (
                                 <>
                                 No skills listed yet.
                                 <Link href="/settings" className={styles.inlineLink}>
@@ -253,7 +254,7 @@ export default function ProfileView({userId}: Props) {
             <section className={styles.card}>
                 <div className={styles.sectionHeader}>
                     <h2 className={styles.cardTitle}>Projects &amp; Teams</h2>
-                    {!userId && (
+                    {isOwnProfile && (
                         <Link href="/projects/new" className={styles.inlineLink}>
                             + New project
                         </Link>
@@ -262,7 +263,7 @@ export default function ProfileView({userId}: Props) {
                 <div className={styles.placeholderBox}>
                     <FolderGit2 size={28} className={styles.placeholderIcon} />
                     <p className={styles.empty}>
-                        {!userId
+                        {isOwnProfile
                             ? "Projects you create or join will appear here."
                             : "No public projects yet."
                         }
