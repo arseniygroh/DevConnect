@@ -13,7 +13,7 @@ const titles: Record<string, string> = {
     dashboard: 'Dashboard',
     explore: 'Explore Projects',
     developers: 'Developers',
-    teams: 'My Teams',
+    teams: 'Teams',
     messages: 'Messages',
     profile: 'My Profile',
     settings: 'Settings',
@@ -34,6 +34,7 @@ export default function Header({onToggleSidebar}: {onToggleSidebar?: () => void}
                 <nav className={styles.guestNav}>
                     <Link href="/explore">Explore Projects</Link>
                     <Link href="/developers">Developers</Link>
+                    <Link href="/teams">Teams</Link>
                 </nav>
                 <div className={styles.actions}>
                     <Link href="/login">Log in</Link>

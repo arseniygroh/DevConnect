@@ -74,7 +74,7 @@ export interface TeamMember {
 export interface Team {
     _id: string;
     name: string;
-    description: string;
+    description: string | null;
     tags: string[];
     openRoles?: string[];
     avatar: string | null;
