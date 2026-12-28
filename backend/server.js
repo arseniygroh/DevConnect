@@ -699,6 +699,24 @@ app.get("/developers", async (req, res) => {
     }
 });
 
+app.get("/developers/:userId", async (req, res) => {
+    try {
+        const userId = new ObjectId(req.params.userId);
+
+        const user = await getDB().collection("users").findOne(
+            {_id: userId}, 
+            {projection: {password: false}}
+        );
+
+        if (!user) return res.status(404).json({error: "User not found"});
+
+        res.status(200).json({user});
+        
+    } catch (e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to fetch a developer"});
+    }
+});
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {

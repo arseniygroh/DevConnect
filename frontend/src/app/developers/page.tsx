@@ -81,7 +81,7 @@ export default function DevelopersPage() {
                         <Link
                             key={developer._id}
                             className={styles.card}
-                            href={`/developer/${developer._id}`}
+                            href={`/developers/${developer._id}`}
                         >
                             <div className={styles.cardTop}>
                                 <div className={styles.avatar}>
