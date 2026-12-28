@@ -846,6 +846,13 @@ app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
         const avatar = req.file;
 
         const trimmedName = typeof name === "string" ? name.trim() : "";
+        const parsedTags = tags ? JSON.parse(tags) : [];
+        const parsedOpenRoles = openRoles ? JSON.parse(openRoles) : [];
+        const parsedIsPrivate = isPrivate === "true";
+        const parsedIsRecruiting = isRecruiting === "true";
+        const parsedMaxMembers = maxMembers ? Number.parseInt(maxMembers, 10) : null;
+        const ownerId = new ObjectId(req.session.userId);
+
         if (trimmedName.length < 3 || trimmedName.length > 64) {
             return res.status(422).json({error: "Name must be between 3 and 64 characters"});
         }
@@ -855,13 +862,6 @@ app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
         if (!["open", "approval", "invite-only"].includes(finalJoinPolicy)) {
             return res.status(422).json({error: "Invalid join policy value"});
         }
-
-        const parsedTags = tags ? JSON.parse(tags) : [];
-        const parsedOpenRoles = openRoles ? JSON.parse(openRoles) : [];
-        const parsedIsPrivate = isPrivate === "true";
-        const parsedIsRecruiting = isRecruiting === "true";
-        const parsedMaxMembers = maxMembers ? Number.parseInt(maxMembers, 10) : null;
-        const ownerId = new ObjectId(req.session.userId);
 
         if (parsedTags.length !== new Set(parsedTags.map(t => t.toLowerCase())).size) {
             return res.status(422).json({error: "Tags contain duplicates"});
