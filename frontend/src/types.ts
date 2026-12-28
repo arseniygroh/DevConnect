@@ -4,8 +4,14 @@ export interface User {
     email: string;
     profile: Profile;
     skills: string[];
+    settings: Settings;
     createdAt: string;
     updatedAt: string;
+}
+
+type Settings = {
+    notifications: NotificationsSettings;
+    privacy: PrivacySettings;
 }
 
 export interface Profile {
