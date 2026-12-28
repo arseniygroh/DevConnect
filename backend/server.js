@@ -840,6 +840,58 @@ app.get("/teams/tags", async (req, res) => {
     }
 });
 
+app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
+    try {
+        const {name, description = "", tags, openRoles, isRecruiting, isPrivate, joinPolicy, maxMembers} = req.body;
+        const avatar = req.file;
+
+        const trimmedName = typeof name === "string" ? name.trim() : "";
+        if (trimmedName.length < 3 || trimmedName.length > 64) {
+            return res.status(422).json({error: "Name must be between 3 and 64 characters"});
+        }
+
+        const finalJoinPolicy = parsedIsPrivate ? "invite-only" : joinPolicy;
+
+        if (!["open", "approval", "invite-only"].includes(finalJoinPolicy)) {
+            return res.status(422).json({error: "Invalid join policy value"});
+        }
+
+        const parsedTags = tags ? JSON.parse(tags) : [];
+        const parsedOpenRoles = openRoles ? JSON.parse(openRoles) : [];
+        const parsedIsPrivate = isPrivate === "true";
+        const parsedIsRecruiting = isRecruiting === "true";
+        const parsedMaxMembers = maxMembers ? Number.parseInt(maxMembers, 10) : null;
+        const ownerId = new ObjectId(req.session.userId);
+
+        if (parsedTags.length !== new Set(parsedTags.map(t => t.toLowerCase())).size) {
+            return res.status(422).json({error: "Tags contain duplicates"});
+        }
+        if (parsedOpenRoles.length !== new Set(parsedOpenRoles.map(r => r.toLowerCase())).size) {
+            return res.status(422).json({error: "Open roles contain duplicates"});
+        }
+
+        const result = await getDB().collection("teams").insertOne({
+            name: trimmedName,
+            description: description.trim(),
+            tags: parsedTags,
+            openRoles: parsedOpenRoles,
+            avatar: avatar?.path ?? null,
+            ownerId,
+            members: [{userId: ownerId, role: "owner", joinedAt: new Date()}],
+            maxMembers: parsedMaxMembers,
+            isPrivate: parsedIsPrivate,
+            isRecruiting: parsedIsRecruiting,
+            joinPolicy: finalJoinPolicy,
+            createdAt: new Date(),
+            updatedAt: new Date()
+        });
+
+        res.status(201).json({message: "Created successfully"});
+    } catch(e) {
+        res.status(500).json({error: "Server error occurred. Failed to create a team"});
+    }
+});
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);

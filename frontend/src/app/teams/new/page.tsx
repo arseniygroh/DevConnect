@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, KeyboardEvent, useEffect, useState } from "react";
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 type JoinPolicy = "open" | "approval" | "invite-only";
 
@@ -23,7 +23,7 @@ export default function CreateTeamPage() {
     const [isPrivate, setIsPrivate] = useState(false);
     const [joinPolicy, setJoinPolicy] = useState<JoinPolicy>("approval");
 
-    const queryClient = new QueryClient();
+    const queryClient = useQueryClient();
 
     const twoMb = 2 * 1024 * 1024;
 
@@ -126,7 +126,7 @@ export default function CreateTeamPage() {
                 queryClient.invalidateQueries({queryKey: ["teams"]}),
                 queryClient.invalidateQueries({queryKey: ["team-tags"]}),
             ]);
-            
+
             router.push("/teams");
 
         } catch(e: any) {
