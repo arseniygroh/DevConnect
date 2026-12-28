@@ -87,3 +87,5 @@ export interface Team {
     createdAt: string;
     updatedAt: string;
 }
+
+export type TeamsTab = "community" | "mine";

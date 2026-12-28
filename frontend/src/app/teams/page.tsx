@@ -1,6 +1,6 @@
 "use client";
 import { useAuth } from "@/context/AuthContext";
-import { Team } from "@/types";
+import { Team, TeamsTab } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useCallback } from "react";
 import { Code2 } from "lucide-react";
@@ -8,9 +8,8 @@ import { ClipLoader } from "react-spinners";
 import Pagination from "@/components/Pagination/Pagination";
 import Link from "next/link";
 import styles from "./page.module.css";
-import { Compass, Plus, Search, Users, UsersRound, X } from "lucide-react";
-
-type TeamsTab = "community" | "mine";
+import { Compass, Plus, Search, Users, X } from "lucide-react";
+import TeamCard from "@/components/TeamCard/TeamCard";
 
 export default function TeamsPage() {
     const [page, setPage] = useState(1);
@@ -56,16 +55,6 @@ export default function TeamsPage() {
     }
 
     const teams: Team[] = query.data.teams;
-
-    if (!teams || teams.length === 0) {
-        return (
-            <div className={styles.status}>
-                <Code2 size={40} />
-                <h3>No developers found</h3>
-                <p>There are no developers to display yet.</p>
-            </div>
-        );
-    }
 
     const handleNext = useCallback(() => setPage(prev => prev + 1), []);
     const handlePrev = useCallback(() => setPage(prev => prev - 1), []);
@@ -121,6 +110,16 @@ export default function TeamsPage() {
             return matchesSearch && matchesTags;
         });
     }, [currentTeams, search, selectedTags]);
+
+    if (!filteredTeams || filteredTeams.length === 0) {
+        return (
+            <div className={styles.status}>
+                <Code2 size={40} />
+                <h3>No teams found</h3>
+                <p>There are no teams to display yet.</p>
+            </div>
+        );
+    }
 
 
     const clearFilters = () => {
@@ -208,7 +207,11 @@ export default function TeamsPage() {
             </section>
         )}
         <section role="tabpanel">
-            // TODO
+            {filteredTeams.map(team => {
+                return (
+                    <TeamCard team={team} currentUserId={user!._id} activeTab={activeTab} />
+                );
+            })}
         </section>
         <Pagination 
             page={page} 
