@@ -113,20 +113,20 @@ export default function TeamsPage() {
     };
 
     return (
-        <>
-            <header>
+        <div className={styles.container}>
+            <header className={styles.heading}>
                 <div>
                     <h1>Teams</h1>
                     <p>
                         Find people to collaborate with, share ideas, and build something together.
                     </p>
                 </div>
-                <Link href="/teams/new">
+                <Link className={styles.primaryLink} href="/teams/new">
                     <Plus size={18} />
                     Create team
                 </Link>
             </header>
-            <div role="tablist">
+            <div className={styles.tabs} role="tablist">
                 <button
                     type="button"
                     role="tab"
@@ -146,8 +146,8 @@ export default function TeamsPage() {
                     Explore
                 </button>
             </div>
-            <section>
-                <div>
+            <section className={styles.toolbar}>
+                <div className={styles.search}>
                     <Search size={19} />
                     <input
                         type="search"
@@ -167,7 +167,7 @@ export default function TeamsPage() {
                     )}
                 </div>
                 {hasActiveFilters && (
-                    <button type="button" onClick={clearFilters}>
+                    <button  className={styles.textButton} type="button" onClick={clearFilters}>
                         Clear filters
                     </button>
                 )}
@@ -178,9 +178,9 @@ export default function TeamsPage() {
                 )}
             </section>
             {availableTags.length > 0 && (
-                <section>
+                <section className={styles.tagFilter}>
                     <span>Filter by tag</span>
-                    <div>
+                    <div className={styles.tagList}>
                         {availableTags.map((tag) => {
                             const isSelected = selectedTags.includes(tag);
                             return (
@@ -197,7 +197,7 @@ export default function TeamsPage() {
                     </div>
                 </section>
             )}
-            <section role="tabpanel">
+            <section role="tabpanel" className={styles.list}>
                 {query.isLoading ? (
                     <div className={styles.status} role="status" aria-live="polite">
                         <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
@@ -248,6 +248,6 @@ export default function TeamsPage() {
                     handlePrev={handlePrev}
                 />
             )}
-        </>
+        </div>
     );
 }

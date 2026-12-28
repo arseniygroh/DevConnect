@@ -1,0 +1,314 @@
+
+.container {
+    --muted: color-mix(in srgb, CanvasText 65%, transparent);
+    --soft: color-mix(in srgb, CanvasText 7%, transparent);
+    --line: color-mix(in srgb, CanvasText 18%, transparent);
+    --line-strong: color-mix(in srgb, CanvasText 32%, transparent);
+    --accent: #4f46e5;
+    --accent-soft: color-mix(in srgb, #4f46e5 14%, transparent);
+    --accent-line: color-mix(in srgb, #4f46e5 40%, transparent);
+    --accent-text: color-mix(in srgb, #4f46e5 55%, CanvasText);
+
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vw, 2rem) clamp(1rem, 4vw, 1.5rem) 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3vw, 1.5rem);
+}
+
+.heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+}
+
+.heading h1 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    line-height: 1.2;
+}
+
+.heading p {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: clamp(0.875rem, 2.5vw, 1rem);
+}
+
+.primaryLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--accent);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.primaryLink:hover { 
+    background-color: #4338ca; 
+}
+
+.tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-bottom: -1px;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tabs button:hover { 
+    color: CanvasText; 
+}
+
+.tabs button[aria-selected="true"] {
+    border-bottom-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.625rem 0.875rem;
+}
+
+.search {
+    flex: 1 1 280px;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0 0.5rem 0 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background-color: Canvas;
+}
+
+.search:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+.search > svg { 
+    flex-shrink: 0; 
+    color: var(--muted); 
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+}
+
+.search input::-webkit-search-cancel-button { 
+    display: none; 
+}
+
+.search button {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.search button:hover { 
+    background-color: var(--soft); 
+    color: CanvasText; 
+}
+
+.textButton {
+    padding: 0.4rem 0.5rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: none;
+    color: var(--accent-text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.textButton:hover { 
+    text-decoration: underline; 
+}
+
+.count {
+    margin-left: auto;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background-color: var(--soft);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.tagFilter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.tagFilter > span {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.tagList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tagList button {
+    min-height: 32px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 9999px;
+    background-color: Canvas;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tagList button:hover { background-color: var(--soft); }
+
+.tagList button[aria-pressed="true"] {
+    border-color: var(--accent-line);
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.list > .status { 
+    grid-column: 1 / -1; 
+}
+
+.status {
+    min-height: 40dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+.status h3 { 
+    margin: 0.25rem 0 0; 
+    color: CanvasText; 
+    font-size: 1.125rem; 
+}
+.status p { 
+    margin: 0; 
+    max-width: 40ch; 
+    overflow-wrap: anywhere; 
+}
+
+.status button,
+.status a {
+    margin-top: 0.75rem;
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent-line);
+    border-radius: 0.5rem;
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primaryLink:focus-visible,
+.tabs button:focus-visible,
+.search button:focus-visible,
+.textButton:focus-visible,
+.tagList button:focus-visible,
+.status button:focus-visible,
+.status a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .primaryLink,
+    .tabs button,
+    .tagList button { 
+        transition: none; 
+    }
+}
+
+@media (max-width: 560px) {
+    .primaryLink { 
+        width: 100%; 
+        justify-content: center; 
+    }
+
+    .tabs button { 
+        flex: 1; 
+        padding-inline: 0.5rem; 
+    }
+
+    .search { 
+        max-width: none; 
+    }
+    .count { 
+        margin-left: 0; 
+    }
+}
