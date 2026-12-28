@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Team, TeamsTab, TeamRole } from "@/types";
 import { ArrowUpRight, Users } from "lucide-react";
+import styles from "./TeamCard.module.css";
 
 type Props = {
     team: Team;
@@ -36,63 +37,48 @@ export default function TeamCard({team, currentUserId, activeTab}: Props) {
         ? "Request to join" : "View team";
 
     return (
-        <Link
-            href={`/teams/${team._id}`}
-            aria-label={`Open ${team.name}`}
-        >
-            <div>
-                <div>
-                    <div>
+        <Link href={`/teams/${team._id}`} aria-label={`Open ${team.name}`} className={styles.card}>
+            <div className={styles.top}>
+                <div className={styles.identity}>
+                    <div className={styles.avatar}>
                         {team.avatar ? (
-                            <Image unoptimized src={team.avatar} alt="" />
+                            <Image unoptimized fill sizes="48px" src={team.avatar} alt="" className={styles.avatarImage} />
                         ) : (
-                            <span>
-                                {getInitials(team.name)}
-                            </span>
+                            <span>{getInitials(team.name)}</span>
                         )}
                     </div>
-                    <div>
+                    <div className={styles.info}>
                         <h3>{team.name}</h3>
-
-                        <span>
+                        <span className={styles.members}>
                             <Users size={14} />
                             {memberCountLabel}
                         </span>
                     </div>
                 </div>
                 {activeTab === "mine" ? (
-                    <span>{roleLabels[role]}</span>
+                    <span className={styles.badge}>{roleLabels[role]}</span>
                 ) : isJoined ? (
-                    <span>Joined</span>
+                    <span className={styles.badge}>Joined</span>
                 ) : null}
             </div>
-            <p>
+            <p className={styles.description}>
                 {team.description || "No description provided."}
             </p>
-            <div>
+            <div className={styles.tags}>
                 {team.tags.slice(0, 3).map(tag => (
-                    <span key={tag}>
-                        {tag}
-                    </span>
+                    <span key={tag} className={styles.tag}>{tag}</span>
                 ))}
                 {team.tags.length > 3 && (
-                    <span>
-                        +{team.tags.length - 3}
-                    </span>
+                    <span className={styles.more}>+{team.tags.length - 3}</span>
                 )}
             </div>
-
-            <div>
+            <div className={styles.footer}>
                 {team.isRecruiting ? (
-                    <span>
-                        Recruiting
-                    </span>
+                    <span className={styles.recruiting}>Recruiting</span>
                 ) : (
-                    <span>
-                        {team.isPrivate ? "Private" : "Public"}
-                    </span>
+                    <span className={styles.visibility}>{team.isPrivate ? "Private" : "Public"}</span>
                 )}
-                <span>
+                <span className={styles.action}>
                     {actionLabel}
                     <ArrowUpRight size={16} />
                 </span>
