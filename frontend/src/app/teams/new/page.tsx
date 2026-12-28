@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, KeyboardEvent, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import styles from "./page.module.css";
 
 type JoinPolicy = "open" | "approval" | "invite-only";
 
@@ -137,22 +138,22 @@ export default function CreateTeamPage() {
     }
 
     return (
-        <section>
+        <section className={styles.root}>
             <header>
-                <Link href="/teams">← Back to Teams</Link>
+                <Link href="/teams" className={styles.back}>Back to Teams</Link>
                 <h2>Create a new Team</h2>
                 <p>Set up your workspace, define what you're building, and invite collaborators.</p>
             </header>
 
-            {error && <p role="alert">{error}</p>}
-            <form action="" onSubmit={handleSubmit} method="POST">
+            {error && <p role="alert" className={styles.error}>{error}</p>}
+            <form action="" className={styles.form} onSubmit={handleSubmit} method="POST">
                 <fieldset>
                     <legend>Basic Info</legend>
-                    <div>
+                    <div className={styles.avatarField}>
                         {preview ? (
-                            <Image src={preview} unoptimized alt="Team avatar preview" width={96} height={96} />
+                            <Image src={preview} className={styles.preview} unoptimized alt="Team avatar preview" width={96} height={96} />
                         ) : (
-                            <div>No image selected</div>
+                            <div className={styles.previewEmpty}>No image selected</div>
                         )}
                         <label htmlFor="avatar">Team Avatar</label>
                         <input
@@ -194,7 +195,7 @@ export default function CreateTeamPage() {
                     <legend>Discovery & Matching</legend>
                     <div>
                         <label htmlFor="tags-input">Tags (up to 8)</label>
-                        <div>
+                        <div className={styles.inlineAdd}>
                             <input
                                 type="text"
                                 id="tags-input"
@@ -208,7 +209,7 @@ export default function CreateTeamPage() {
                             </button>
                         </div>
                         {tags.length > 0 && (
-                            <ul>
+                            <ul className={styles.chips}>
                                 {tags.map((tag) => (
                                     <li key={tag}>
                                         <span>{tag}</span>
@@ -226,7 +227,7 @@ export default function CreateTeamPage() {
                     </div>
                     <div>
                         <label htmlFor="roles-input">Open Roles</label>
-                        <div>
+                        <div className={styles.inlineAdd}>
                             <input
                                 type="text"
                                 id="roles-input"
@@ -240,7 +241,7 @@ export default function CreateTeamPage() {
                             </button>
                         </div>
                         {openRoles.length > 0 && (
-                            <ul>
+                            <ul className={styles.chips}>
                                 {openRoles.map((role) => (
                                     <li key={role}>
                                         <span>{role}</span>
@@ -256,7 +257,7 @@ export default function CreateTeamPage() {
                             </ul>
                         )}
                     </div>
-                    <div>
+                    <div className={styles.choice}>
                         <input
                             type="checkbox"
                             id="isRecruiting"
@@ -268,8 +269,8 @@ export default function CreateTeamPage() {
                 </fieldset>
                 <fieldset>
                     <legend>Privacy & Membership</legend>
-                    <div>
-                        <div>
+                    <div className={styles.radioGroup}>
+                        <div className={styles.choice}>
                             <input
                                 type="radio"
                                 id="visibility-public"
@@ -282,7 +283,7 @@ export default function CreateTeamPage() {
                                 Public — Visible in the Explore tab; anyone can find it.
                             </label>
                         </div>
-                        <div>
+                        <div className={styles.choice}>
                             <input
                                 type="radio"
                                 id="visibility-private"
@@ -322,7 +323,7 @@ export default function CreateTeamPage() {
                         />
                     </div>
                 </fieldset>
-                <div>
+                <div className={styles.actions}>
                     <Link href="/teams">Cancel</Link>
                     <button type="submit" disabled={isSubmitting}>
                         {isSubmitting ? "Creating team..." : "Create team"}
