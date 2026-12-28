@@ -735,6 +735,85 @@ app.get("/developers/:userId", async (req, res) => {
     }
 });
 
+app.get("/teams", async (req, res) => {
+    try {
+        const page = Number.parseInt(req.query.page, 10) || 1;
+        const {search, tab, tag} = req.query;
+    
+
+        if (!["community", "mine"].includes(tab)) {
+            return res.status(400).json({error: "Invalid tab query param"});
+        }
+
+        if (tab === "mine" && !req.session.userId) {
+            return res.status(401).json({error: "You have to be logged in to view this tab"});
+        }
+
+        if (page < 1) {
+            return res.status(400).json({error: "Page must be a positive number"});
+        }
+        const limit = 12;
+        const filters = [];
+        const selectedTags = (Array.isArray(tag) ? tag : tag ? [tag] : [])
+            .map(t => String(t).trim())
+            .filter(Boolean);
+
+        if (tab === "community") {
+            filters.push({isPrivate: false});
+        }
+
+        if (tab === "mine") {
+            filters.push({
+                $or: [
+                    {ownerId: new ObjectId(req.session.userId)},
+                    {"members.userId": new ObjectId(req.session.userId)}
+                ]
+            });
+        }
+
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        if (typeof search === "string" && search.trim()) {
+            const regex = new RegExp(escapeRegex(search.trim()), "i");
+            filters.push({
+                $or: [{name: regex }, {description: regex}],
+            });
+        }
+
+        if (selectedTags.length > 0) {
+            filters.push({
+                tags: {$in: selectedTags}
+            });
+        }
+
+        const mongoFilter = filters.length > 0 ? {$and: filters} : {};
+
+        const total = await getDB().collection("teams").countDocuments(mongoFilter);
+        const totalPages = Math.ceil(total / limit);
+
+        const teams = await getDB().collection("teams")
+            .find(mongoFilter)
+            .sort({createdAt: -1, _id: 1})
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray();
+
+        res.status(200).json({
+            teams,
+            page,
+            limit,
+            total,
+            totalPages,
+            hasNext: page < totalPages,
+            hasPrevious: page > 1
+        });
+
+    } catch(e) {
+        res.status(500).json({error: e.message || "Server error occurred. Failed to fetch teams"});
+    }
+});
 
 connectDB().then(() => {
     app.listen(PORT, () => {
