@@ -24,7 +24,7 @@ const links = [
     },
     { 
         href: '/teams', 
-        label: 'My Teams', 
+        label: 'Teams', 
         Icon: UsersRound 
     },
 ];

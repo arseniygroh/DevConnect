@@ -56,3 +56,34 @@ export type PrivacySettings = {
     messagedBy: "everyone" | "teammates";
     isInvitable: boolean;
 }
+
+export type TeamRole = "owner" | "admin" | "member";
+
+export interface TeamMember {
+    userId: string;
+    role: TeamRole;
+    joinedAt: string;
+    user?: {
+        _id: string;
+        username: string;
+        avatar: string | null;
+        skills?: string[];
+    };
+}
+
+export interface Team {
+    _id: string;
+    name: string;
+    description: string;
+    tags: string[];
+    openRoles?: string[];
+    avatar: string | null;
+    ownerId: string;
+    members: TeamMember[];
+    maxMembers: number | null;
+    isPrivate: boolean;
+    joinPolicy: "open" | "approval" | "invite-only";
+    isRecruiting: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
