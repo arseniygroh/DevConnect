@@ -815,6 +815,31 @@ app.get("/teams", async (req, res) => {
     }
 });
 
+app.get("/teams/tags", async (req, res) => {
+    try {
+        const rawTags = await getDB()
+            .collection("teams")
+            .distinct("tags", {isPrivate: false});
+
+        const seen = new Set();
+        const tags = [];
+
+        for (const tag of rawTags) {
+            const trimmed = tag.trim();
+            const normalized = trimmed.toLowerCase();
+
+            if (trimmed && !seen.has(normalized)) {
+                seen.add(normalized);
+                tags.push(trimmed);
+            }
+        }
+        tags.sort((a, b) => a.localeCompare(b));
+        res.status(200).json({tags});
+    } catch (e) {
+        res.status(500).json({error: "Server error occurred. Failed to fetch available tags"});
+    }
+});
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);
