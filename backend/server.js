@@ -14,6 +14,7 @@ const app = express();
 const PORT = process.env.PORT;
 const requireAuth = require("./middleware/authentication");
 const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
+const {canEditTeam} = require("./middleware/authorization");
 const deleteFile = require("./util/files");
 const nodemailer = require("nodemailer");
 
@@ -933,6 +934,10 @@ app.get("/teams/:teamId", requireAuth, async (req, res) => {
         res.status(500).json({error: "Server error occurred. Failed to fetch a team"});
     }
 });
+
+app.patch("/teams/:teamId", requireAuth, canEditTeam, async (req, res) => {
+    
+})
 
 
 connectDB().then(() => {

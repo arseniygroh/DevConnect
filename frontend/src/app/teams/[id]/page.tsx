@@ -82,7 +82,7 @@ export default function TeamPage() {
                 </div>
                 <div>
                     {isOwner || isAdmin && (
-                        <Link href={`/teams/edit/${team._id}`}>
+                        <Link href={`/teams/${team._id}/edit`}>
                             <Pencil size={16} />
                             Edit team
                         </Link>
