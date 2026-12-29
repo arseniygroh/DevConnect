@@ -3,7 +3,7 @@ const { getDB } = require("../config/db");
 
 async function canEditTeam(req, res, next) {
     try {
-
+        
         const teamId = new ObjectId(req.params.teamId);
         const team = await getDB().collection("teams").findOne(
             {_id: teamId},
@@ -33,6 +33,32 @@ async function canEditTeam(req, res, next) {
         }
 
         req.team = team;
+        next();
+
+    } catch (e) {
+        res.status(500).json({error: "Server error occurred while checking team permissions"});
+    }
+}
+
+async function canDeleteTeam(req, res, next) {
+    try {
+
+        const teamId = new ObjectId(req.params.teamId);
+        const team = await getDB().collection("teams").findOne(
+            {_id: teamId},
+            {projection: {
+                ownerId: true,
+            }}
+        );
+
+        if (!team) return res.status(404).json({error: "Team not found"});
+        
+        const userId = req.session.userId;
+        
+        if (team.ownerId.toString() !== userId) {
+            return res.status(403).json({error: "You are not allowed to delete this team"});
+        }
+
         next();
 
     } catch (e) {

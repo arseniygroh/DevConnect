@@ -302,7 +302,11 @@ app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
 
         const oldAvatar = user.profile?.avatar;
         if (avatar && oldAvatar && oldAvatar !== updateFields["profile.avatar"]) {
-            await deleteFile(oldAvatar);
+            try {
+                await deleteFile(oldAvatar);
+            } catch (e) {
+                console.error("Failed to delete old user avatar:", e);
+            }
         }
 
         res.status(200).json({message: "Profile updated successfully"});
