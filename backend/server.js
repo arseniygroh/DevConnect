@@ -843,7 +843,7 @@ app.get("/teams/tags", async (req, res) => {
 
 app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
     try {
-        const {name, description = "", tags, openRoles, isRecruiting, isPrivate, joinPolicy, maxMembers} = req.body;
+        const {name, description, tags, openRoles, isRecruiting, isPrivate, joinPolicy, maxMembers} = req.body;
         const avatar = req.file;
 
         const trimmedName = typeof name === "string" ? name.trim() : "";
@@ -853,9 +853,14 @@ app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
         const parsedIsRecruiting = isRecruiting === "true";
         const parsedMaxMembers = maxMembers ? Number.parseInt(maxMembers, 10) : null;
         const ownerId = new ObjectId(req.session.userId);
+        const trimmedDescription = typeof description === "string" ? description.trim() : "";
 
         if (trimmedName.length < 3 || trimmedName.length > 64) {
             return res.status(422).json({error: "Name must be between 3 and 64 characters"});
+        }
+
+        if (trimmedDescription.length > 500) {
+            return res.status(422).json({error: "Description must be <= 500 characters long"});
         }
 
         const finalJoinPolicy = parsedIsPrivate ? "invite-only" : joinPolicy;
@@ -873,7 +878,7 @@ app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
 
         const result = await getDB().collection("teams").insertOne({
             name: trimmedName,
-            description: description.trim(),
+            description: trimmedDescription,
             tags: parsedTags,
             openRoles: parsedOpenRoles,
             avatar: avatar?.path ?? null,
@@ -935,9 +940,73 @@ app.get("/teams/:teamId", requireAuth, async (req, res) => {
     }
 });
 
-app.patch("/teams/:teamId", requireAuth, canEditTeam, async (req, res) => {
-    
-})
+app.put("/teams/:teamId", requireAuth, canEditTeam, uploadAvatar, async (req, res) => {
+    try {
+        const {name, description, tags, openRoles, isRecruiting, isPrivate, joinPolicy, maxMembers} = req.body;
+        const avatar = req.file;
+
+        const trimmedName = typeof name === "string" ? name.trim() : "";
+        const trimmedDescription = typeof description === "string" ? description.trim() : "";
+        const parsedTags = tags ? JSON.parse(tags) : [];
+        const parsedOpenRoles = openRoles ? JSON.parse(openRoles) : [];
+        const parsedIsPrivate = isPrivate === "true";
+        const parsedIsRecruiting = isRecruiting === "true";
+        const parsedMaxMembers = maxMembers ? Number.parseInt(maxMembers, 10) : null;
+
+        if (trimmedName.length < 3 || trimmedName.length > 64) {
+            return res.status(422).json({error: "Name must be between 3 and 64 characters"});
+        }
+        if (trimmedDescription.length > 500) {
+            return res.status(422).json({error: "Description must be <= 500 characters long"});
+        }
+
+        const finalJoinPolicy = parsedIsPrivate ? "invite-only" : joinPolicy;
+
+        if (!["open", "approval", "invite-only"].includes(finalJoinPolicy)) {
+            return res.status(422).json({error: "Invalid join policy value"});
+        }
+
+        if (parsedTags.length !== new Set(parsedTags.map(t => t.toLowerCase())).size) {
+            return res.status(422).json({error: "Tags contain duplicates"});
+        }
+        if (parsedOpenRoles.length !== new Set(parsedOpenRoles.map(r => r.toLowerCase())).size) {
+            return res.status(422).json({error: "Open roles contain duplicates"});
+        }
+
+        const updateFields = {
+            name: trimmedName,
+            description: trimmedDescription,
+            tags: parsedTags,
+            openRoles: parsedOpenRoles,     
+            maxMembers: parsedMaxMembers,
+            isRecruiting: parsedIsRecruiting,
+            isPrivate: parsedIsPrivate,
+            joinPolicy: finalJoinPolicy,       
+            updatedAt: new Date()
+        };
+
+        if (avatar) updateFields.avatar = avatar.path;
+        
+        
+        await getDB().collection("teams").updateOne(
+            {_id: req.team._id},
+            {$set: updateFields}
+        );
+
+        const oldAvatar = req.team.avatar;
+        if (avatar && oldAvatar && oldAvatar !== updateFields.avatar) {
+            try {
+                await deleteFile(oldAvatar);
+            } catch (e) {
+                console.error("Failed to delete old team avatar:", e);
+            }
+        }
+        res.status(200).json({message: "Team updated successfully"});
+
+    } catch(e) {
+        res.status(500).json({error: "Server error occurred. Failed to edit a team"});
+    }
+});
 
 
 connectDB().then(() => {
