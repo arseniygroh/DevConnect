@@ -8,6 +8,7 @@ import { Users, CalendarDays, Lock, Globe, Pencil, Trash2, UserRound } from "luc
 import Image from "next/image";
 import { getInitials, formatDate } from "@/utils";
 import Link from "next/link";
+import styles from "./page.module.css";
 
 export default function TeamPage() {
     const {id} = useParams();
@@ -36,7 +37,7 @@ export default function TeamPage() {
 
     if (query.isLoading) {
         return (
-            <div role="status" aria-live="polite">
+            <div className={styles.status} role="status" aria-live="polite">
                 <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
                 <p>Fetching team...</p>
             </div>
@@ -45,7 +46,7 @@ export default function TeamPage() {
    
     if (query.isError) {
         return (
-            <div>
+            <div className={styles.status}>
                 <h3>Error Occurred</h3>
                 <p>{query.error.message}</p>
             </div>
@@ -58,21 +59,16 @@ export default function TeamPage() {
     const memberCount = team.members.length;
 
     return (
-        <article>
-            <header>
-                <div>
-                    {team.avatar ? (
-                        <Image
-                            unoptimized
-                            fill
-                            src={team.avatar}
-                            alt={`${team.name} avatar`}
-                        />
-                    ) : (
-                        <div>
+        <article className={styles.root}>
+            <header className={styles.header}>
+                <div className={styles.identity}>
+                    <div className={styles.avatar}>
+                        {team.avatar ? (
+                            <Image unoptimized fill sizes="88px" src={team.avatar} alt={`${team.name} avatar`} className={styles.avatarImage} />
+                        ) : (
                             <span>{getInitials(team.name)}</span>
-                        </div>
-                    )}
+                        )}
+                    </div>
                     <div>
                         <h1>{team.name}</h1>
                         <p>
@@ -80,7 +76,7 @@ export default function TeamPage() {
                         </p>
                     </div>
                 </div>
-                <div>
+                <div className={styles.actions}>
                     {(isOwner || isAdmin) && (
                         <Link href={`/teams/${team._id}/edit`}>
                             <Pencil size={16} />
@@ -88,18 +84,18 @@ export default function TeamPage() {
                         </Link>
                     )}
                     {isOwner && (
-                        <button><Trash2 size={16} /></button>
+                        <button type="button" aria-label="Delete team"><Trash2 size={16} /></button>
                     )}
                 </div>
             </header>
-            <div>
+            <div className={styles.tags}>
                 {team.tags.map(tag => (
                     <span key={tag}>
                         {tag}
                     </span>
                 ))}
             </div>
-            <section>
+            <section className={styles.stats}>
                 <div>
                     <Users size={18} />
                     <div>
@@ -143,7 +139,7 @@ export default function TeamPage() {
                     </div>
                 </div>
             </section>
-            <section className="team-recruitment">
+            <section className={styles.recruitment}>
                 <div>
                     <h2>Recruitment</h2>
                     <p>
@@ -152,44 +148,39 @@ export default function TeamPage() {
                             : "This team is not currently recruiting."}
                     </p>
                 </div>
-                <span>
+                <span className={`${styles.badge} ${team.isRecruiting ? styles.badgeOn : ""}`}>
                     {team.isRecruiting ? "Recruiting" : "Not recruiting"}
                 </span>
             </section>
             {team.openRoles && team.openRoles.length > 0 && (
-                <section>
+                <section className={styles.card}>
                     <h2>Open positions</h2>
                     <div>
                         {team.openRoles.map(role => <span key={role}>{role}</span>)}
                     </div>
                 </section>
             )}
-            <section>
-                <div>
+            <section className={styles.card}>
+                <div className={styles.cardHeader}>
                     <h2>Team members</h2>
                     <span>{memberCount} members</span>
                 </div>
-                <div>
+                <div className={styles.memberGrid}>
                     {team.members.map(member => {
                         const username = member.user?.username ?? "Unknown user";
                         const avatarSrc = member.user?.avatar ? `http://localhost:5000/${member?.user?.avatar}` : "/avatars/default-avatar.jpg";
                         return (
-                            <article key={member.userId}>
-                                <div>
-                                    <Image
-                                        unoptimized
-                                        fill
-                                        src={avatarSrc}
-                                        alt={`${username}'s avatar`}
-                                    />
-                                    <div>
+                            <article key={member.userId} className={styles.memberCard}>
+                                <div className={styles.memberTop}>
+                                    <div className={styles.memberAvatar}>
+                                        <Image unoptimized fill sizes="44px" src={avatarSrc} alt={`${username}'s avatar`} />
+                                    </div>
+                                    <div className={styles.memberInfo}>
                                         <strong>{username}</strong>
-                                        <span>
-                                            {member.role}
-                                        </span>
+                                        <span className={styles.role}>{member.role}</span>
                                     </div>
                                 </div>
-                                <div>
+                                <div className={styles.skills}>
                                     {member.user?.skills?.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}
                                     {(member.user?.skills?.length ?? 0) > 3 && (
                                         <span>
@@ -197,7 +188,7 @@ export default function TeamPage() {
                                         </span>
                                     )}
                                 </div>
-                                <span className="member-joined">
+                                <span className={styles.joined}>
                                     Joined {formatDate(member.joinedAt)}
                                 </span>
                             </article>

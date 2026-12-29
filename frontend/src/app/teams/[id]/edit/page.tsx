@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ClipLoader } from "react-spinners";
 import TeamForm from "@/components/TeamForm/TeamForm";
+import styles from "./page.module.css";
 
 export default function EditTeamPage() {
     const {id} = useParams();
@@ -38,7 +39,7 @@ export default function EditTeamPage() {
 
     if (query.isLoading) {
         return (
-            <div role="status" aria-live="polite">
+            <div className={styles.status} role="status" aria-live="polite">
                 <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
                 <p>Fetching team...</p>
             </div>
@@ -47,7 +48,7 @@ export default function EditTeamPage() {
    
     if (query.isError) {
         return (
-            <div>
+            <div className={styles.status}>
                 <h3>Error Occurred</h3>
                 <p>{query.error.message}</p>
             </div>
