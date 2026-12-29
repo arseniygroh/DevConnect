@@ -9,7 +9,8 @@ async function canEditTeam(req, res, next) {
             {_id: teamId},
             {projection: {
                 ownerId: true,
-                members: true
+                members: true,
+                avatar: true
             }}
         );
 
@@ -48,6 +49,7 @@ async function canDeleteTeam(req, res, next) {
             {_id: teamId},
             {projection: {
                 ownerId: true,
+                avatar: true
             }}
         );
 
