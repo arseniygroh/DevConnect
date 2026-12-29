@@ -102,17 +102,18 @@ export default function TeamPage() {
             onClose={() => setIsOpen(false)}
             title={`Delete ${team.name}?`}
         >
-            <div>
-                <p>
+            <div className={styles.modalContent}>
+                <p className={styles.modalText}>
                     Are you sure you want to delete <strong>{team.name}</strong>?
                 </p>
-                <p>
+                <p className={styles.modalText}>
                     This will permanently delete the team and remove its page
                     from DevConnect. This action cannot be undone.
                 </p>
-                {deleteTeamMutation.isError && <p role="alert">{deleteTeamMutation.error.message}</p>}
-                <div>
+                {deleteTeamMutation.isError && <p className={styles.modalError} role="alert">{deleteTeamMutation.error.message}</p>}
+                <div className={styles.modalActions}>
                     <button
+                        className={styles.secondaryButton}
                         type="button"
                         onClick={() => setIsOpen(false)}
                         disabled={deleteTeamMutation.isPending}
@@ -120,6 +121,7 @@ export default function TeamPage() {
                         Cancel
                     </button>
                     <button
+                        className={styles.dangerSolid}
                         type="button"
                         onClick={handleDelete}
                         disabled={deleteTeamMutation.isPending}

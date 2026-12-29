@@ -360,6 +360,100 @@
     outline-offset: 2px;
 }
 
+.modalContent {
+    --muted: color-mix(in srgb, CanvasText 65%, transparent);
+    --soft: color-mix(in srgb, CanvasText 8%, transparent);
+    --line-strong: color-mix(in srgb, CanvasText 32%, transparent);
+    --accent: #4f46e5;
+    --danger: color-mix(in srgb, #dc2626 70%, CanvasText);
+    --danger-soft: color-mix(in srgb, #dc2626 12%, transparent);
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.modalText {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.modalText + .modalText { 
+    color: var(--muted); 
+}
+
+.modalError {
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--danger-soft);
+    color: var(--danger);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.modalActions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+}
+
+.secondaryButton,
+.dangerSolid {
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.secondaryButton {
+    border: 1px solid var(--line-strong);
+    background-color: Canvas;
+    color: inherit;
+}
+
+.secondaryButton:hover:not(:disabled) { 
+    background-color: var(--soft);
+}
+
+.dangerSolid {
+    border: 1px solid #dc2626;
+    background-color: #dc2626;
+    color: #fff;
+}
+
+.dangerSolid:hover:not(:disabled) { 
+    background-color: #b91c1c; 
+    border-color: #b91c1c; 
+}
+
+.secondaryButton:disabled,
+.dangerSolid:disabled { 
+    opacity: 0.55; 
+    cursor: not-allowed; 
+}
+
+.secondaryButton:focus-visible,
+.dangerSolid:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .secondaryButton,
+    .dangerSolid { 
+        transition: none; 
+    }
+}
+
 @media (max-width: 560px) {
     .header { 
         flex-direction: column; 
@@ -371,5 +465,14 @@
     .actions a { 
         flex: 1; 
         justify-content: center; 
+    }
+}
+
+@media (max-width: 480px) {
+    .modalActions {
+        flex-direction: column-reverse;
+    }
+    .modalActions button { 
+        width: 100%; 
     }
 }
