@@ -1,16 +1,7 @@
 "use client";
 import { ClipLoader } from 'react-spinners';
 import { useEffect, useState } from 'react';;
-import {
-    Calendar,
-    ExternalLink,
-    FolderGit2,
-    Mail,
-    MessageSquare,
-    Pencil,
-    UserPlus,
-    UserLock
-} from "lucide-react";
+import { Calendar, ExternalLink, FolderGit2, Mail, MessageSquare, Pencil, UserPlus, UserLock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { User } from "@/types";
 import styles from "./ProfileView.module.css";

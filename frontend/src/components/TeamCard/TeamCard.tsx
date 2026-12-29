@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Team, TeamsTab, TeamRole } from "@/types";
 import { ArrowUpRight, Users } from "lucide-react";
 import styles from "./TeamCard.module.css";
+import { getInitials } from "@/utils";
 
 type Props = {
     team: Team;
@@ -87,12 +88,3 @@ export default function TeamCard({team, currentUserId, activeTab}: Props) {
     );
 }
 
-function getInitials(name: string): string {
-    return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(word => word.charAt(0))
-        .join("")
-        .toUpperCase();
-}

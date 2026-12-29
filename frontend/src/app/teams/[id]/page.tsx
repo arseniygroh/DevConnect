@@ -1,6 +1,210 @@
 "use client";
+import { useAuth } from "@/context/AuthContext";
+import { Team } from "@/types";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
+import { ClipLoader } from "react-spinners";
+import { Users, CalendarDays, Lock, Globe, Pencil, Trash2, UserRound } from "lucide-react";
+import Image from "next/image";
+import { getInitials, formatDate } from "@/utils";
+import Link from "next/link";
 
 export default function TeamPage() {
     const {id} = useParams();
+    const {csrfToken, user} = useAuth();
+    
+    if (!user) throw new Error("Sorry, but you have to be logged in to view this page");
+
+    const query = useQuery({
+        queryKey: ["team", id],
+        queryFn: async () => {
+            const res = await fetch(`http://localhost:5000/teams/${encodeURIComponent(id!.toString())}`, {
+                credentials: "include",
+                headers: {
+                    "X-CSRF-Token": csrfToken,
+                },
+            });
+
+            const resData = await res.json();
+
+            if (!res.ok) throw new Error(resData.error);
+
+            return resData;
+        },
+        staleTime: 1000 * 60 * 5,
+    });
+
+    if (query.isLoading) {
+        return (
+            <div role="status" aria-live="polite">
+                <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
+                <p>Fetching team...</p>
+            </div>
+        )
+    }
+   
+    if (query.isError) {
+        return (
+            <div>
+                <h3>Error Occurred</h3>
+                <p>{query.error.message}</p>
+            </div>
+        )
+    }
+
+    const team = query.data.team as Team;
+    const isOwner = user._id === team.ownerId;
+    const isAdmin = team.members.some(member => member.userId === user._id && member.role === "admin");
+    const memberCount = team.members.length;
+
+    return (
+        <article>
+            <header>
+                <div>
+                    {team.avatar ? (
+                        <Image
+                            unoptimized
+                            fill
+                            src={team.avatar}
+                            alt={`${team.name} avatar`}
+                        />
+                    ) : (
+                        <div>
+                            <span>{getInitials(team.name)}</span>
+                        </div>
+                    )}
+                    <div>
+                        <h1>{team.name}</h1>
+                        <p>
+                            {team.description || "No description provided."}
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    {isOwner || isAdmin && (
+                        <Link href={`/teams/edit/${team._id}`}>
+                            <Pencil size={16} />
+                            Edit team
+                        </Link>
+                    )}
+                    {isOwner && (
+                        <button><Trash2 size={16} /></button>
+                    )}
+                </div>
+            </header>
+            <div>
+                {team.tags.map(tag => (
+                    <span key={tag}>
+                        {tag}
+                    </span>
+                ))}
+            </div>
+            <section>
+                <div>
+                    <Users size={18} />
+                    <div>
+                        <span>Members</span>
+                        <strong>
+                            {memberCount}{team.maxMembers !== null && ` / ${team.maxMembers}`}
+                        </strong>
+                    </div>
+                </div>
+                <div>
+                    {team.isPrivate ? (
+                        <Lock size={18} />
+                    ) : (
+                        <Globe size={18} />
+                    )}
+                    <div>
+                        <span>Visibility</span>
+                        <strong>
+                            {team.isPrivate ? "Private" : "Public"}
+                        </strong>
+                    </div>
+                </div>
+                <div>
+                    <UserRound size={18} />
+                    <div>
+                        <span>Join policy</span>
+                        <strong>
+                            {team.joinPolicy === "invite-only"
+                                ? "Invite only"
+                                : team.joinPolicy === "approval"
+                                    ? "Approval required"
+                                    : "Open"}
+                        </strong>
+                    </div>
+                </div>
+                <div>
+                    <CalendarDays size={18} />
+                    <div>
+                        <span>Created</span>
+                        <strong>{formatDate(team.createdAt)}</strong>
+                    </div>
+                </div>
+            </section>
+            <section className="team-recruitment">
+                <div>
+                    <h2>Recruitment</h2>
+                    <p>
+                        {team.isRecruiting
+                            ? "This team is currently looking for new members."
+                            : "This team is not currently recruiting."}
+                    </p>
+                </div>
+                <span>
+                    {team.isRecruiting ? "Recruiting" : "Not recruiting"}
+                </span>
+            </section>
+            {team.openRoles && team.openRoles.length > 0 && (
+                <section>
+                    <h2>Open positions</h2>
+                    <div>
+                        {team.openRoles.map(role => <span key={role}>{role}</span>)}
+                    </div>
+                </section>
+            )}
+            <section>
+                <div>
+                    <h2>Team members</h2>
+                    <span>{memberCount} members</span>
+                </div>
+                <div>
+                    {team.members.map(member => {
+                        const username = member.user?.username ?? "Unknown user";
+                        const avatarSrc = member.user?.avatar ? `http://localhost:5000/${member?.user?.avatar}` : "/avatars/default-avatar.jpg";
+                        return (
+                            <article key={member.userId}>
+                                <div>
+                                    <Image
+                                        unoptimized
+                                        fill
+                                        src={avatarSrc}
+                                        alt={`${username}'s avatar`}
+                                    />
+                                    <div>
+                                        <strong>{username}</strong>
+                                        <span>
+                                            {member.role}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    {member.user?.skills?.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}
+                                    {(member.user?.skills?.length ?? 0) > 3 && (
+                                        <span>
+                                            +{member.user!.skills!.length - 3}
+                                        </span>
+                                    )}
+                                </div>
+                                <span className="member-joined">
+                                    Joined {formatDate(member.joinedAt)}
+                                </span>
+                            </article>
+                        );
+                    })}
+                </div>
+            </section>
+        </article>
+    );
 }
