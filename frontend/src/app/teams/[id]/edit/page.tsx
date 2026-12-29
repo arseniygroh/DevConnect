@@ -63,7 +63,7 @@ export default function EditTeamPage() {
     
         try {
             const res = await fetch(`http://localhost:5000/teams/${encodeURIComponent(id!.toString())}`, {
-                method: "PATCH",
+                method: "PUT",
                 credentials: "include",
                 headers: {
                     "X-CSRF-Token": csrfToken,

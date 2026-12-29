@@ -43,7 +43,7 @@ export default function TeamCard({team, currentUserId, activeTab}: Props) {
                 <div className={styles.identity}>
                     <div className={styles.avatar}>
                         {team.avatar ? (
-                            <Image unoptimized fill sizes="48px" src={team.avatar} alt="" className={styles.avatarImage} />
+                            <Image unoptimized fill sizes="48px" src={`http://localhost:5000/${team.avatar}`} alt="" className={styles.avatarImage} />
                         ) : (
                             <span>{getInitials(team.name)}</span>
                         )}

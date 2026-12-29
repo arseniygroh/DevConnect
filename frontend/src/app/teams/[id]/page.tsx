@@ -64,7 +64,7 @@ export default function TeamPage() {
                 <div className={styles.identity}>
                     <div className={styles.avatar}>
                         {team.avatar ? (
-                            <Image unoptimized fill sizes="88px" src={team.avatar} alt={`${team.name} avatar`} className={styles.avatarImage} />
+                            <Image unoptimized fill sizes="88px" src={`http://localhost:5000/${team.avatar}`} alt={`${team.name} avatar`} className={styles.avatarImage} />
                         ) : (
                             <span>{getInitials(team.name)}</span>
                         )}
