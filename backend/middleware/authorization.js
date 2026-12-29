@@ -58,7 +58,7 @@ async function canDeleteTeam(req, res, next) {
         if (team.ownerId.toString() !== userId) {
             return res.status(403).json({error: "You are not allowed to delete this team"});
         }
-
+        req.team = team;
         next();
 
     } catch (e) {
@@ -66,4 +66,4 @@ async function canDeleteTeam(req, res, next) {
     }
 }
 
-module.exports = {canEditTeam};
+module.exports = {canEditTeam, canDeleteTeam};

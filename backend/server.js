@@ -14,7 +14,7 @@ const app = express();
 const PORT = process.env.PORT;
 const requireAuth = require("./middleware/authentication");
 const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
-const {canEditTeam} = require("./middleware/authorization");
+const {canEditTeam, canDeleteTeam} = require("./middleware/authorization");
 const deleteFile = require("./util/files");
 const nodemailer = require("nodemailer");
 
@@ -1022,6 +1022,29 @@ app.put("/teams/:teamId", requireAuth, canEditTeam, uploadAvatar, async (req, re
 
     } catch(e) {
         res.status(500).json({error: "Server error occurred. Failed to edit a team"});
+    }
+});
+
+// TODO: projects cleanup, chats and so on
+
+app.delete("/teams/:teamId", requireAuth, canDeleteTeam, async (req, res) => {
+    try {
+        const team = req.team;
+
+        await getDB().collection("teams").deleteOne({_id: team._id});
+
+        if (team.avatar) {
+            try {
+                await deleteFile(team.avatar);
+            } catch (e) {
+                console.error("Failed to delete old team avatar:", e);
+            }
+        }
+
+        res.status(200).json({message: "Team deleted successfully"});
+
+    } catch (e) {
+        res.status(500).json({error: "Failed to delete team"});
     }
 });
 
