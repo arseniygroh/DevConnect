@@ -64,7 +64,6 @@ export interface TeamMember {
     role: TeamRole;
     joinedAt: string;
     user?: {
-        _id: string;
         username: string;
         avatar: string | null;
         skills?: string[];

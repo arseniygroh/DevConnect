@@ -892,6 +892,49 @@ app.post("/teams/new", requireAuth, uploadAvatar, async (req, res) => {
     }
 });
 
+
+app.get("/teams/:teamId", requireAuth, async (req, res) => {
+    try {
+        const teamId = new ObjectId(req.params.teamId);
+
+        const team = await getDB().collection("teams").findOne({_id: teamId});
+
+        if (!team) return res.status(404).json({error: "Team not found"});
+        
+        const membersIds = team.members.map(m => m.userId);
+
+        const members = await getDB().collection("users").find(
+            {_id: {$in: membersIds}},
+            {projection: {
+                username: true,
+                "profile.avatar": true,
+                skills: true
+            }}
+        ).toArray();
+
+        const membersMap = new Map(members.map(member => [member._id.toString(), member]));
+        
+        team.members = team.members.map(m => {
+            const member = membersMap.get(m.userId.toString());
+        
+            return {
+                ...m,
+                user: member ? {
+                    username: member.username,
+                    avatar: member.profile.avatar,
+                    skills: member.skills
+                } : null
+            };
+        });
+
+        res.status(200).json({team});
+
+    } catch(e) {
+        res.status(500).json({error: "Server error occurred. Failed to fetch a team"});
+    }
+});
+
+
 connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server listening on port ${PORT}`);
