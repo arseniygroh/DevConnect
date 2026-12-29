@@ -1,18 +1,23 @@
 "use client";
 import { useAuth } from "@/context/AuthContext";
 import { Team } from "@/types";
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useParams, useRouter } from "next/navigation";
 import { ClipLoader } from "react-spinners";
 import { Users, CalendarDays, Lock, Globe, Pencil, Trash2, UserRound } from "lucide-react";
 import Image from "next/image";
 import { getInitials, formatDate } from "@/utils";
 import Link from "next/link";
 import styles from "./page.module.css";
+import Modal from "@/components/Modal/Modal";
+import { useState } from "react";
 
 export default function TeamPage() {
     const {id} = useParams();
     const {csrfToken, user} = useAuth();
+    const [isOpen, setIsOpen] = useState(false);
+    const queryClient = useQueryClient();
+    const router = useRouter();
     
     if (!user) throw new Error("Sorry, but you have to be logged in to view this page");
 
@@ -35,6 +40,34 @@ export default function TeamPage() {
         staleTime: 1000 * 60 * 5,
     });
 
+    const deleteTeamMutation = useMutation({
+        mutationFn: async () => {
+            const res = await fetch(`http://localhost:5000/teams/${encodeURIComponent(id!.toString())}`, {
+                method: "DELETE",
+                credentials: "include",
+                headers: {
+                    "X-CSRF-Token": csrfToken,
+                },
+            });
+    
+            const data = await res.json();
+    
+            if (!res.ok) throw new Error(data.error);
+    
+            return data;
+        },
+        onSuccess: async () => {
+            queryClient.removeQueries({queryKey: ["team", id]});
+
+            await Promise.all([
+                queryClient.invalidateQueries({queryKey: ["teams"]}),
+                queryClient.invalidateQueries({queryKey: ["team-tags"]}),
+            ]);
+    
+            router.push("/teams");
+        },
+    });
+
     if (query.isLoading) {
         return (
             <div className={styles.status} role="status" aria-live="polite">
@@ -53,12 +86,51 @@ export default function TeamPage() {
         )
     }
 
+    function handleDelete() {
+        deleteTeamMutation.mutate();
+    }
+
     const team = query.data.team as Team;
     const isOwner = user._id === team.ownerId;
     const isAdmin = team.members.some(member => member.userId === user._id && member.role === "admin");
     const memberCount = team.members.length;
 
     return (
+        <>
+        <Modal
+            isOpen={isOpen}
+            onClose={() => setIsOpen(false)}
+            title={`Delete ${team.name}?`}
+        >
+            <div>
+                <p>
+                    Are you sure you want to delete <strong>{team.name}</strong>?
+                </p>
+                <p>
+                    This will permanently delete the team and remove its page
+                    from DevConnect. This action cannot be undone.
+                </p>
+                {deleteTeamMutation.isError && <p role="alert">{deleteTeamMutation.error.message}</p>}
+                <div>
+                    <button
+                        type="button"
+                        onClick={() => setIsOpen(false)}
+                        disabled={deleteTeamMutation.isPending}
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleDelete}
+                        disabled={deleteTeamMutation.isPending}
+                    >
+                        {deleteTeamMutation.isPending
+                            ? "Deleting..."
+                            : "Delete team"}
+                    </button>
+                </div>
+            </div>
+        </Modal>
         <article className={styles.root}>
             <header className={styles.header}>
                 <div className={styles.identity}>
@@ -84,7 +156,7 @@ export default function TeamPage() {
                         </Link>
                     )}
                     {isOwner && (
-                        <button type="button" aria-label="Delete team"><Trash2 size={16} /></button>
+                        <button onClick={() => setIsOpen(true)} type="button" aria-label="Delete team"><Trash2 size={16} /></button>
                     )}
                 </div>
             </header>
@@ -197,5 +269,6 @@ export default function TeamPage() {
                 </div>
             </section>
         </article>
+        </>
     );
 }
