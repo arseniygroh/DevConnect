@@ -249,10 +249,12 @@ app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
         const avatar = req.file;
 
         if (!username || username.trim().length === 0) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: 'Username is required'});
         }
 
         if (!emailPattern.test(email)) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Invalid email format"});
         }
 
@@ -260,6 +262,7 @@ app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
         
 
         if (parsedSkills.length !== new Set(parsedSkills.map(s => s.toLowerCase())).size) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Skills contain duplicates"});
         }
 
@@ -267,12 +270,16 @@ app.patch("/profile", requireAuth, uploadAvatar, async (req, res) => {
         const user = await getDB().collection('users').findOne({_id: new ObjectId(req.session.userId)});
 
         if (!user) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(404).json({error: "User not found"});
         }
 
         if (normalizedEmail !== user.email) {
             const existingUser = await getDB().collection('users').findOne({email: normalizedEmail});
-            if (existingUser) return res.status(422).json({error: "User with such email already exists"});
+            if (existingUser) {
+                if (avatar?.path) await deleteFile(avatar.path);
+                return res.status(422).json({error: "User with such email already exists"});
+            }
         }
 
         const updateFields = {
@@ -954,22 +961,28 @@ app.put("/teams/:teamId", requireAuth, canEditTeam, uploadAvatar, async (req, re
         const parsedMaxMembers = maxMembers ? Number.parseInt(maxMembers, 10) : null;
 
         if (trimmedName.length < 3 || trimmedName.length > 64) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Name must be between 3 and 64 characters"});
         }
         if (trimmedDescription.length > 500) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Description must be <= 500 characters long"});
         }
 
         const finalJoinPolicy = parsedIsPrivate ? "invite-only" : joinPolicy;
 
         if (!["open", "approval", "invite-only"].includes(finalJoinPolicy)) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Invalid join policy value"});
         }
 
         if (parsedTags.length !== new Set(parsedTags.map(t => t.toLowerCase())).size) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Tags contain duplicates"});
         }
+
         if (parsedOpenRoles.length !== new Set(parsedOpenRoles.map(r => r.toLowerCase())).size) {
+            if (avatar?.path) await deleteFile(avatar.path);
             return res.status(422).json({error: "Open roles contain duplicates"});
         }
 
