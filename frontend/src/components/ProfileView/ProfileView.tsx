@@ -20,13 +20,14 @@ export default function ProfileView({userId}: Props) {
     const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState('');
     const [user, setUser] = useState<User | null>(!isOwnProfile ? null : authContext.user);
-    const [are]
+    const [areTeammates, setAreTeammates] = useState(false);
 
     useEffect(() => {
         async function fetchDeveloper() {
             if (isOwnProfile) return;
     
             setIsFetching(true);
+            setError('');
     
             try {
                 const res = await fetch(`http://localhost:5000/developers/${userId}`, {
@@ -35,12 +36,13 @@ export default function ProfileView({userId}: Props) {
                     },
                     credentials: "include"
                 });
-                
+    
                 const data = await res.json();
     
                 if (!res.ok) throw new Error(data.error);
-                
+    
                 setUser(data.user);
+                setAreTeammates(Boolean(data.areTeammates));
     
             } catch (e: any) {
                 setError(e.message);
@@ -48,18 +50,19 @@ export default function ProfileView({userId}: Props) {
                 setIsFetching(false);
             }
         }
-
+    
         fetchDeveloper();
+    
+    }, [userId, isOwnProfile, authContext.csrfToken]);
 
-    }, [isOwnProfile]);
-
-    // TODO: Take users being teammates into account 
 
     const canView = (scope?: VisibilityScope) => {
         if (isOwnProfile) return true;
         if (!scope || scope === "hidden") return false;
         if (scope === "everyone") return true;
         if (scope === "devconnectMembers") return Boolean(authContext.user);
+        if (scope === "teammates") return areTeammates;
+    
         return false;
     };
 
@@ -67,7 +70,7 @@ export default function ProfileView({userId}: Props) {
     const isEmailVisible = canView(user?.settings.privacy.emailVisibleBy);
 
     
-    if (!isOwnProfile && !isFetching && !isProfileVisible) {
+    if (!isOwnProfile && !isFetching && user && !isProfileVisible) {
         return (
             <div className={styles.stateScreen} role="status">
                 <UserLock size={48} color='#4f46e5' />
