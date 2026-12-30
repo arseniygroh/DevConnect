@@ -543,7 +543,7 @@ app.put("/settings/privacy", requireAuth, async (req, res) => {
     }
 });
 
-// TODO: remove user references from projects, teams, tasks, messages, and notifications
+// TODO: remove user references from projects, tasks, messages, and notifications
 app.delete("/account", requireAuth, async (req, res) => {
     try {
         const {password} = req.body;
@@ -559,9 +559,58 @@ app.delete("/account", requireAuth, async (req, res) => {
 
         if (!isMatch) return res.status(422).json({error: "Invalid password"});
 
+        const teams = await getDB().collection("teams").find(
+            {"members.userId": user._id},
+            {projection: {ownerId: true, members: true}}
+        ).toArray();
+        
+        if (teams.length > 0) {
+            for (const team of teams) {
+                const isOwner = team.ownerId.toString() === user._id.toString();
+        
+                team.members = team.members.filter(m => m.userId.toString() !== user._id.toString());
+        
+                if (isOwner) {
+                    let newOwner;
+        
+                    for (const member of team.members) {
+                        if (member.role === "admin") {
+                            newOwner = member;
+                            break;
+                        }
+                    }
+        
+                    if (!newOwner && team.members.length > 0) {
+                        const ranIndex = Math.floor(Math.random() * team.members.length);
+                        newOwner = team.members[ranIndex];
+                    }
+        
+                    if (!newOwner) {
+                        await getDB().collection("teams").deleteOne({_id: team._id});
+                        continue;
+                    }
+        
+                    newOwner.role = "owner";
+                    team.ownerId = newOwner.userId;
+                }
+        
+                await getDB().collection("teams").updateOne(
+                    {_id: team._id},
+                    {
+                        $set: {
+                            ownerId: team.ownerId,
+                            members: team.members,
+                            updatedAt: new Date()
+                        }
+                    }
+                );
+            }
+        }
+
         await getDB().collection("users").deleteOne({_id: new ObjectId(req.session.userId)});
         await getDB().collection("sessions").deleteMany({session: {$regex: `"userId":"${req.session.userId}"`}});
         await getDB().collection("userSessions").deleteMany({userId: new ObjectId(req.session.userId)});
+
         if (user.profile.avatar) await deleteFile(user.profile.avatar);
 
         res.clearCookie('devconnect.sid');
