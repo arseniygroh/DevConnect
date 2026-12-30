@@ -725,22 +725,42 @@ app.get("/developers/:userId", async (req, res) => {
 
         if (!user) return res.status(404).json({error: "User not found"});
 
+        const teams = await getDB().collection("teams").find(
+            {"members.userId": userId}, 
+            {projection: {members: true}}
+        ).toArray();
+
+        let areTeammates = false;
+        
+        if (isAuthenticated) {
+            for (const team of teams) {
+                if (team.members.findIndex(m => m.userId.toString() === viewerId) !== -1) {
+                    areTeammates = true;
+                    break;
+                }
+            }
+        }
+
         const canView = (scope) => {
             if (isOwnProfile) return true;
             if (!scope || scope === "hidden") return false;
             if (scope === "everyone") return true;
             if (scope === "devconnectMembers") return isAuthenticated;
+            if (scope === "teammates") return areTeammates;
             return false;
         };
 
         const isEmailVisible = canView(user.settings.privacy.emailVisibleBy);
+        const isProfileVisible = canView(user.settings.privacy.profileViewedBy);
+
+        if (!isProfileVisible) return res.status(403).json({error: "Hey, it seems that this developer has turned off profile visibility"})
 
         const formattedUser = {
             ...user,
             email: isEmailVisible ? user.email : null
         };
 
-        res.status(200).json({user: formattedUser});
+        res.status(200).json({user: formattedUser, areTeammates});
 
     } catch (e) {
         res.status(500).json({error: e.message || "Server error occurred. Failed to fetch a developer"});

@@ -15,13 +15,16 @@ type VisibilityScope = "everyone" | "devconnectMembers" | "teammates" | "hidden"
 
 export default function ProfileView({userId}: Props) {
     const authContext = useAuth();
+    const isOwnProfile = !userId || authContext.user?._id === userId; 
+
     const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState('');
-    const [user, setUser] = useState<User | null>(userId ? null : authContext.user);
+    const [user, setUser] = useState<User | null>(!isOwnProfile ? null : authContext.user);
+    const [are]
 
     useEffect(() => {
         async function fetchDeveloper() {
-            if (!userId) return;
+            if (isOwnProfile) return;
     
             setIsFetching(true);
     
@@ -48,10 +51,9 @@ export default function ProfileView({userId}: Props) {
 
         fetchDeveloper();
 
-    }, [userId]);
+    }, [isOwnProfile]);
 
-    // TODO: Take users being teammates into account
-    const isOwnProfile = !userId || authContext.user?._id === userId;    
+    // TODO: Take users being teammates into account 
 
     const canView = (scope?: VisibilityScope) => {
         if (isOwnProfile) return true;
@@ -65,7 +67,7 @@ export default function ProfileView({userId}: Props) {
     const isEmailVisible = canView(user?.settings.privacy.emailVisibleBy);
 
     
-    if (userId && !isFetching && !isProfileVisible) {
+    if (!isOwnProfile && !isFetching && !isProfileVisible) {
         return (
             <div className={styles.stateScreen} role="status">
                 <UserLock size={48} color='#4f46e5' />
