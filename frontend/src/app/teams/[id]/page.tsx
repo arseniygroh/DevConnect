@@ -94,6 +94,9 @@ export default function TeamPage() {
     const isOwner = user._id === team.ownerId;
     const isAdmin = team.members.some(member => member.userId === user._id && member.role === "admin");
     const memberCount = team.members.length;
+    const isJoined = Boolean(team.members.some(member => member.userId === user._id));
+    const isFull = team.maxMembers !== null && memberCount >= team.maxMembers;
+
 
     return (
         <>
@@ -151,14 +154,42 @@ export default function TeamPage() {
                     </div>
                 </div>
                 <div className={styles.actions}>
-                    {(isOwner || isAdmin) && (
-                        <Link href={`/teams/${team._id}/edit`}>
-                            <Pencil size={16} />
-                            Edit team
-                        </Link>
-                    )}
-                    {isOwner && (
-                        <button onClick={() => setIsOpen(true)} type="button" aria-label="Delete team"><Trash2 size={16} /></button>
+                    {isJoined ? (
+                        <>
+                            {(isOwner || isAdmin) && (
+                                <Link href={`/teams/${team._id}/edit`}>
+                                    <Pencil size={16} />
+                                    Edit team
+                                </Link>
+                            )}
+
+                            {isOwner && (
+                                <button
+                                    className={styles.deleteButton}
+                                    onClick={() => setIsOpen(true)}
+                                    type="button"
+                                    aria-label="Delete team"
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                            )}
+                        </>
+                    ) : (
+                        !isFull && (
+                            <>
+                                {team.joinPolicy === "open" && (
+                                    <button className={styles.joinButton} type="button">
+                                        Join team
+                                    </button>
+                                )}
+
+                                {team.joinPolicy === "approval" && (
+                                    <button className={styles.joinButton} type="button">
+                                        Request to join
+                                    </button>
+                                )}
+                            </>
+                        )
                     )}
                 </div>
             </header>

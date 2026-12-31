@@ -102,6 +102,7 @@
 .actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
 }
 
@@ -125,7 +126,36 @@
     background-color: var(--accent-line); 
 }
 
-.actions button {
+
+.joinButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.5rem;
+    background-color: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.joinButton:hover:not(:disabled) { 
+    background-color: #4338ca; 
+    border-color: #4338ca; 
+}
+
+.joinButton:disabled { 
+    opacity: 0.6; 
+    cursor: wait; 
+}
+
+.deleteButton {
     display: grid;
     place-items: center;
     width: 40px;
@@ -137,8 +167,16 @@
     cursor: pointer;
 }
 
-.actions button:hover { 
+.deleteButton:hover { 
     background-color: var(--danger-soft); 
+}
+
+
+.actions a:focus-visible,
+.joinButton:focus-visible,
+.deleteButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .tags,
@@ -449,7 +487,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .secondaryButton,
-    .dangerSolid { 
+    .dangerSolid,
+    .joinButton { 
         transition: none; 
     }
 }
@@ -462,7 +501,8 @@
     .identity { 
         flex-basis: auto; 
     }
-    .actions a { 
+    .actions a,
+    .joinButton { 
         flex: 1; 
         justify-content: center; 
     }
