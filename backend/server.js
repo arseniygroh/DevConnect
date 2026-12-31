@@ -1121,6 +1121,90 @@ app.delete("/teams/:teamId", requireAuth, canDeleteTeam, async (req, res) => {
     }
 });
 
+app.post("/teams/:teamId/join", requireAuth, async (req, res) => {
+    try {
+        const teamId = new ObjectId(req.params.teamId);
+        const userId = new ObjectId(req.session.userId);
+
+        const team = await getDB().collection("teams").findOne(
+            {_id: teamId},
+            {projection: {
+                members: true,
+                maxMembers: true,
+                isPrivate: true,
+                joinPolicy: true,
+            }}
+        );
+
+        if (!team) return res.status(404).json({error: "Team not found"});
+        
+        const isJoined = team.members.some((m) => m.userId.toString() === userId.toString());
+
+        if (isJoined) {
+            return res.status(400).json({error: "You can't join, since you are already in the team"});
+        }
+
+        if (team.isPrivate || team.joinPolicy === "invite-only") {
+            return res.status(403).json({error: "This team is invite-only"});
+        }
+
+        if (team.maxMembers != null && team.members.length >= team.maxMembers) {
+            return res.status(400).json({error: "You can't join, since the team is full"});
+        }
+
+        if (team.joinPolicy === "open") {
+            const filter = {
+                _id: teamId,
+                "members.userId": {$ne: userId},
+            };
+
+            if (team.maxMembers != null) {
+                filter.$expr = {$lt: [{$size: "$members"}, team.maxMembers]};
+            }
+
+            const result = await getDB().collection("teams").updateOne(filter, {
+                $push: {
+                    members: {
+                        userId, 
+                        role: "member", 
+                        joinedAt: new Date()
+                    },
+                },
+                $set: {updatedAt: new Date()},
+            });
+
+            if (result.modifiedCount === 0) {
+                return res.status(409).json({error: "Could not join — team may be full or you are already a member"});
+            }
+
+            return res.status(200).json({message: "Welcome to your new team!"});
+        }
+
+        if (team.joinPolicy === "approval") {
+            await getDB().collection("teamRequests").insertOne({
+                teamId,
+                userId,
+                type: "join_request",
+                status: "pending",
+                createdBy: userId,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+            });
+
+            return res.status(201).json({message: "Your request has been sent successfully"});
+        }
+
+        res.status(400).json({error: "Unsupported team join policy"});
+
+    } catch (e) {
+        if (e.code === 11000) {
+            return res.status(409).json({error: "You already have a pending request or invite for this team"});
+        }
+
+        res.status(500).json({ error: "Server error. Failed to join team" });
+    }
+});
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {
