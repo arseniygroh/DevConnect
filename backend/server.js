@@ -989,6 +989,10 @@ app.get("/teams/:teamId", requireAuth, async (req, res) => {
         
         const membersIds = team.members.map(m => m.userId);
 
+        if (!membersIds.find(id => id.toString() === req.session.userId) && team.isPrivate) {
+            return res.status(403).json({error: "This team is private and you are not a member"});
+        }
+
         const members = await getDB().collection("users").find(
             {_id: {$in: membersIds}},
             {projection: {
