@@ -1525,6 +1525,27 @@ app.patch("/notifications/mark-all-as-read", requireAuth, async (req, res) => {
     }
 });
 
+app.delete("/notifications/:id", requireAuth, async (req, res) => {
+    try {
+        const notificationId = new ObjectId(req.params.id);
+        const userId = new ObjectId(req.session.userId);
+
+        const result = await getDB().collection("notifications").deleteOne({
+            _id: notificationId,
+            userId
+        });
+
+        if (result.deletedCount === 0) {
+            return res.status(404).json({error: "Notification not found"});
+        }
+
+        res.status(200).json({message: "Notification deleted successfully"});
+    } catch (e) {
+        res.status(500).json({error: "Server error. Failed to delete notification"});
+    }
+});
+
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {
