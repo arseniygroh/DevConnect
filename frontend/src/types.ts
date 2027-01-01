@@ -88,3 +88,23 @@ export interface Team {
 }
 
 export type TeamsTab = "community" | "mine";
+
+export type NotificationType = "team_join" | 
+"team_request" | "team_invite" | "team_invite_accepted" | 
+"team_invite_rejected" | "team_request_accepted" | "team_request_rejected" | 
+"project_update" | "task_assigned";
+
+export interface Notification {
+    _id: string;
+    userId: string;
+    actorId: string | null;
+    type: NotificationType;
+    title: string;
+    message: string;
+    metadata: {
+        teamId: string;
+        requestId: string;
+    } | null;
+    isRead: boolean;
+    createdAt: string;
+}

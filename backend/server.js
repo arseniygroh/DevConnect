@@ -1433,7 +1433,6 @@ app.get("/notifications", requireAuth, async (req, res) => {
         teams: [
             "team_join",
             "team_request",
-            "team_invite",
             "team_invite_accepted",
             "team_invite_rejected",
             "team_request_accepted",
