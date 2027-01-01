@@ -1250,7 +1250,90 @@ app.post("/teams/:teamId/invites/:userId", requireAuth, canEditTeam, async (req,
             return res.status(409).json({error: "This user already has a pending invite or join request for this team"});
         }
 
-        res.status(500).json({ error: "Server error. Failed to send an invite" });
+        res.status(500).json({error: "Server error. Failed to send an invite"});
+    }
+});
+
+app.post("/team-requests/:requestId/accept", requireAuth, async (req, res) => {
+    try {
+        const requestId = new ObjectId(req.params.requestId);
+        const userId = req.session.userId;
+
+        const request = await getDB().collection("teamRequests").findOne({_id: requestId});
+
+        if (!request) return res.status(404).json({error: "Request not found"});
+    
+        if (request.status !== "pending") {
+            return res.status(400).json({error: "This request has already been processed"});
+        }
+
+        const team = await getDB().collection("teams").findOne(
+            {_id: request.teamId},
+            {projection: {members: 1, maxMembers: 1}}
+        );
+
+        if (!team) return res.status(404).json({error: "Team not found"});
+
+        if (request.type === "invite") {
+            if (request.userId.toString() !== userId) return res.status(403).json({error: "You can't accept this invitation"});
+        } else if (request.type === "join_request") {
+
+            const member = team.members.find(m => m.userId.toString() === userId);
+
+            if (!member || !["owner", "admin"].includes(member.role)) {
+                return res.status(403).json({error: "You don't have permission to accept join requests for this team"});
+            }
+        } else {
+            return res.status(400).json({error: "Invalid request type"});
+        }
+
+        if (team.maxMembers != null && team.members.length >= team.maxMembers) {
+            return res.status(400).json({error: "Cannot accept, since the team is already full"});
+        }
+
+        const now = new Date();
+
+        await getDB().collection("teamRequests").updateOne(
+            {_id: requestId, status: "pending"},
+            {$set: { 
+                status: "accepted", 
+                updatedAt: now
+            }}
+        );
+       
+        const teamFilter = {
+            _id: team._id,
+            "members.userId": {$ne: request.userId},
+        };
+        if (team.maxMembers != null) {
+            teamFilter.$expr = {$lt: [{$size: "$members"}, team.maxMembers]};
+        }
+
+        const result = await getDB().collection("teams").updateOne(teamFilter, {
+            $push: {
+                members: {
+                    userId: request.userId,
+                    role: "member",
+                    joinedAt: now,
+                },
+            },
+            $set: {updatedAt: now},
+        });
+
+        if (result.modifiedCount === 0) {
+            await getDB().collection("teamRequests").updateOne(
+                {_id: requestId},
+                {$set: { 
+                    status: "pending", 
+                    updatedAt: new Date() 
+                }}
+            );
+            return res.status(409).json({error: "Could not add member - team may be full or user is already a member"});
+        }
+
+        res.status(201).json({message: "Request accepted successfully"});
+    } catch (e) {
+        res.status(500).json({error: "Server error. Failed to accept request"});
     }
 });
 
