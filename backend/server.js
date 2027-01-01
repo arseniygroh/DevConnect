@@ -1337,6 +1337,59 @@ app.post("/team-requests/:requestId/accept", requireAuth, async (req, res) => {
     }
 });
 
+app.post("/team-requests/:requestId/reject", requireAuth, async (req, res) => {
+    try {
+        const requestId = new ObjectId(req.params.requestId);
+        const userId = req.session.userId;
+    
+        const request = await getDB().collection("teamRequests").findOne({_id: requestId});
+
+        if (!request) return res.status(404).json({error: "Request not found"});
+        
+
+        if (request.status !== "pending") {
+            return res.status(400).json({error: "This request has already been processed"});
+        }
+
+        if (request.type === "invite") {
+            if (request.userId.toString() !== userId) {
+                return res.status(403).json({error: "You can't reject this invitation"});
+            }
+        } else if (request.type === "join_request") {
+
+            const team = await getDB().collection("teams").findOne(
+                {_id: request.teamId},
+                {projection: {members: true}}
+            );
+            if (!team) return res.status(404).json({error: "Team not found"});
+
+            const member = team.members.find((m) => m.userId.toString() === userId);
+
+            if (!member || !["owner", "admin"].includes(member.role)) {
+                return res.status(403).json({error: "You don't have permission to reject join requests for this team"});
+            }
+        } else {
+            return res.status(400).json({error: "Invalid request type"});
+        }
+
+        const result = await getDB().collection("teamRequests").updateOne(
+            {_id: requestId, status: "pending"},
+            {$set: {
+                status: "rejected", 
+                updatedAt: new Date()
+            }}
+        );
+
+        if (result.modifiedCount === 0) {
+            return res.status(409).json({error: "This request has already been processed"});
+        }
+
+        res.status(201).json({message: "Request rejected successfully"});
+    } catch (e) {
+        res.status(500).json({error: "Server error. Failed to reject request"});
+    }
+});
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {
