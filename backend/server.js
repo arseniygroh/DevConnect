@@ -17,6 +17,7 @@ const {ensureCsrfToken, verifyCsrfToken} = require("./middleware/csrf");
 const {canEditTeam, canDeleteTeam} = require("./middleware/authorization");
 const deleteFile = require("./util/files");
 const nodemailer = require("nodemailer");
+const {notifyUser, notifyMany} = require("./util/notifications");
 
 
 app.use(cors({
@@ -1181,7 +1182,7 @@ app.post("/teams/:teamId/join", requireAuth, async (req, res) => {
         }
 
         if (team.joinPolicy === "approval") {
-            await getDB().collection("teamRequests").insertOne({
+            const result = await getDB().collection("teamRequests").insertOne({
                 teamId,
                 userId,
                 type: "join_request",
@@ -1190,6 +1191,16 @@ app.post("/teams/:teamId/join", requireAuth, async (req, res) => {
                 createdAt: new Date(),
                 updatedAt: new Date(),
             });
+
+            const managerIds = team.members.filter(m => ["owner", "admin"].includes(m.role)).map(m => m.userId);
+
+            await notifyMany(managerIds, {
+                actorId: userId,
+                type: "team_request",
+                title: "New join request",
+                message: `Someone requested to join ${team.name}`,
+                metadata: {teamId, requestId: result.insertedId},
+            }, transporter);
 
             return res.status(201).json({message: "Your request has been sent successfully"});
         }
@@ -1238,6 +1249,15 @@ app.post("/teams/:teamId/invites/:userId", requireAuth, canEditTeam, async (req,
             createdBy: new ObjectId(req.session.userId),
             createdAt: new Date(),
             updatedAt: new Date(),
+        });
+
+        await notifyUser({
+            recipientId: userId,
+            actorId: new ObjectId(req.session.userId),
+            type: "team_invite",
+            title: "New team invite",
+            message: `You were invited to join ${team.name}`,
+            metadata: {teamId, requestId: result.insertedId},
         });
 
         res.status(201).json({

@@ -11,7 +11,8 @@ async function canEditTeam(req, res, next) {
                 ownerId: true,
                 members: true,
                 avatar: true,
-                maxMembers: true
+                maxMembers: true,
+                name: true
             }}
         );
 
