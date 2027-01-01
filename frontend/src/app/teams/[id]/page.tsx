@@ -68,6 +68,31 @@ export default function TeamPage() {
         },
     });
 
+    const joinTeamMutation = useMutation({
+        mutationFn: async () => {
+            const res = await fetch(`http://localhost:5000/teams/${encodeURIComponent(id!.toString())}/join`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "X-CSRF-Token": csrfToken,
+                },
+            });
+    
+            const data = await res.json();
+    
+            if (!res.ok) throw new Error(data.error);
+            
+            alert(data.message);
+            return data;
+        },
+        onSuccess: async () => {
+            await Promise.all([
+                queryClient.invalidateQueries({queryKey: ["teams"]}),
+                queryClient.invalidateQueries({queryKey: ["team", id]}),
+            ]);
+        },
+    });
+
     if (query.isLoading) {
         return (
             <div className={styles.status} role="status" aria-live="polite">
@@ -176,19 +201,9 @@ export default function TeamPage() {
                         </>
                     ) : (
                         !isFull && (
-                            <>
-                                {team.joinPolicy === "open" && (
-                                    <button className={styles.joinButton} type="button">
-                                        Join team
-                                    </button>
-                                )}
-
-                                {team.joinPolicy === "approval" && (
-                                    <button className={styles.joinButton} type="button">
-                                        Request to join
-                                    </button>
-                                )}
-                            </>
+                            <button disabled={joinTeamMutation.isPending} onClick={() => joinTeamMutation.mutate()} className={styles.joinButton} type="button">
+                                {team.joinPolicy === "open" ? "Join team" : "Request to join"}
+                            </button>
                         )
                     )}
                 </div>
@@ -286,11 +301,17 @@ export default function TeamPage() {
                                     </div>
                                 </div>
                                 <div className={styles.skills}>
-                                    {member.user?.skills?.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}
-                                    {(member.user?.skills?.length ?? 0) > 3 && (
-                                        <span>
-                                            +{member.user!.skills!.length - 3}
-                                        </span>
+                                    {member.user?.skills && member.user?.skills.length > 0 ? (
+                                        <>
+                                            {member.user?.skills?.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}
+                                            {(member.user?.skills?.length ?? 0) > 3 && (
+                                                <span>
+                                                    +{member.user!.skills!.length - 3}
+                                                </span>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <p style={{fontSize: "14px", color: "color-mix(in srgb, CanvasText 65%, transparent)"}}>No skills added yet...</p>
                                     )}
                                 </div>
                                 <span className={styles.joined}>

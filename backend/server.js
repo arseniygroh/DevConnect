@@ -1130,6 +1130,7 @@ app.post("/teams/:teamId/join", requireAuth, async (req, res) => {
         const team = await getDB().collection("teams").findOne(
             {_id: teamId},
             {projection: {
+                name: true,
                 members: true,
                 maxMembers: true,
                 isPrivate: true,
