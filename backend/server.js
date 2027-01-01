@@ -1258,7 +1258,7 @@ app.post("/teams/:teamId/invites/:userId", requireAuth, canEditTeam, async (req,
             title: "New team invite",
             message: `You were invited to join ${team.name}`,
             metadata: {teamId, requestId: result.insertedId},
-        });
+        }, transporter);
 
         res.status(201).json({
             message: "Invitation sent successfully",
@@ -1351,6 +1351,15 @@ app.post("/team-requests/:requestId/accept", requireAuth, async (req, res) => {
             return res.status(409).json({error: "Could not add member - team may be full or user is already a member"});
         }
 
+        await notifyUser({
+            recipientId: request.createdBy,
+            actorId: new ObjectId(userId),
+            type: request.type === "invite" ? "team_invite_accepted" : "team_request_accepted",
+            title: request.type === "invite" ? "Team Invitation" : "Team Request",
+            message: request.type === "invite" ? "Your team invitation was accepted" : "Your team request was accepted",
+            metadata: {teamId: team._id, requestId}
+        }, transporter);
+        
         res.status(201).json({message: "Request accepted successfully"});
     } catch (e) {
         res.status(500).json({error: "Server error. Failed to accept request"});
@@ -1365,24 +1374,22 @@ app.post("/team-requests/:requestId/reject", requireAuth, async (req, res) => {
         const request = await getDB().collection("teamRequests").findOne({_id: requestId});
 
         if (!request) return res.status(404).json({error: "Request not found"});
-        
 
         if (request.status !== "pending") {
             return res.status(400).json({error: "This request has already been processed"});
         }
+
+        const team = await getDB().collection("teams").findOne(
+            {_id: request.teamId},
+            {projection: {members: true}}
+        );
+        if (!team) return res.status(404).json({error: "Team not found"});
 
         if (request.type === "invite") {
             if (request.userId.toString() !== userId) {
                 return res.status(403).json({error: "You can't reject this invitation"});
             }
         } else if (request.type === "join_request") {
-
-            const team = await getDB().collection("teams").findOne(
-                {_id: request.teamId},
-                {projection: {members: true}}
-            );
-            if (!team) return res.status(404).json({error: "Team not found"});
-
             const member = team.members.find((m) => m.userId.toString() === userId);
 
             if (!member || !["owner", "admin"].includes(member.role)) {
@@ -1404,9 +1411,76 @@ app.post("/team-requests/:requestId/reject", requireAuth, async (req, res) => {
             return res.status(409).json({error: "This request has already been processed"});
         }
 
+        await notifyUser({
+            recipientId: request.createdBy,
+            actorId: new ObjectId(userId),
+            type: request.type === "invite" ? "team_invite_rejected" : "team_request_rejected",
+            title: request.type === "invite" ? "Team Invitation" : "Team Request",
+            message: request.type === "invite" ? "Your team invitation was rejected" : "Your team request was rejected",
+            metadata: {teamId: team._id, requestId}
+        }, transporter);
+
         res.status(201).json({message: "Request rejected successfully"});
     } catch (e) {
         res.status(500).json({error: "Server error. Failed to reject request"});
+    }
+});
+
+
+app.get("/notifications", requireAuth, async (req, res) => {
+    const notificationGroups = {
+        teams: [
+            "team_join",
+            "team_request",
+            "team_invite",
+            "team_request_accepted",
+            "team_request_rejected",
+        ],
+        invites: ["team_invite"],
+        projects: ["project_update", "task_assigned"],
+    };
+
+    try {
+        const userId = new ObjectId(req.session.userId);
+    
+        const filterKey = req.query.filter;
+        const page = Number.parseInt(req.query.page, 10) || 1;
+        const limit = Number.parseInt(req.query.limit, 10) || 20;
+        const skip = (page - 1) * limit;
+
+        const query = {userId};
+
+        if (filterKey === "unread") {
+            query.isRead = false;
+        } else if (notificationGroups[filterKey]) {
+            query.type = {$in: notificationGroups[filterKey]};
+        }
+
+        const collection = getDB().collection("notifications");
+
+        const [notifications, totalCount, unreadCount] = await Promise.all([
+            collection
+            .find(query)
+            .sort({createdAt: -1})
+            .skip(skip)
+            .limit(limit)
+            .toArray(),
+            collection.countDocuments(query),
+            collection.countDocuments({userId, isRead: false}),
+        ]);
+
+        const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+
+        return res.status(200).json({
+            notifications,
+            unreadCount,
+            page,
+            totalPages,
+            hasNext: page < totalPages,
+            hasPrevious: page > 1,
+        });
+    } catch (e) {
+        return res.status(500).json({error: "Server error. Failed to fetch notifications"});
     }
 });
 
