@@ -1507,6 +1507,24 @@ app.patch("/notifications/mark-as-read/:id", requireAuth, async (req, res) => {
     }
 });
 
+app.patch("/notifications/mark-all-as-read", requireAuth, async (req, res) => {
+    try {
+        const userId = new ObjectId(req.session.userId);
+
+        const result = await getDB().collection("notifications").updateMany(
+            {userId, isRead: false},
+            {$set: {isRead: true}}
+        );
+
+        res.status(200).json({
+            message: "All notifications marked as read",
+            updatedCount: result.modifiedCount,
+        });
+    } catch (e) {
+        res.status(500).json({error: "Server error. Failed to mark notifications as read"});
+    }
+});
+
 
 connectDB().then(() => {
     app.listen(PORT, () => {
