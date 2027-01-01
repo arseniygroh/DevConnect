@@ -1433,6 +1433,8 @@ app.get("/notifications", requireAuth, async (req, res) => {
             "team_join",
             "team_request",
             "team_invite",
+            "team_invite_accepted",
+            "team_invite_rejected",
             "team_request_accepted",
             "team_request_rejected",
         ],
@@ -1471,7 +1473,7 @@ app.get("/notifications", requireAuth, async (req, res) => {
 
         const totalPages = Math.max(1, Math.ceil(totalCount / limit));
 
-        return res.status(200).json({
+        res.status(200).json({
             notifications,
             unreadCount,
             page,
@@ -1480,7 +1482,28 @@ app.get("/notifications", requireAuth, async (req, res) => {
             hasPrevious: page > 1,
         });
     } catch (e) {
-        return res.status(500).json({error: "Server error. Failed to fetch notifications"});
+        res.status(500).json({error: "Server error. Failed to fetch notifications"});
+    }
+});
+
+app.patch("/notifications/mark-as-read/:id", requireAuth, async (req, res) => {
+    try {
+        const notificationId = new ObjectId(req.params.id);
+        const userId = new ObjectId(req.session.userId);
+
+        const result = await getDB().collection("notifications").updateOne(
+            {_id: notificationId, userId}, 
+            {$set: {isRead: true}}
+        );
+
+        if (result.matchedCount === 0) {
+            return res.status(404).json({error: "Notification not found"});
+        }
+
+        res.status(200).json({message: "Message has been marked as read successfully"});
+
+    } catch (e) {
+        res.status(500).json({error: "Server error. Failed to mark notification as read"});
     }
 });
 
