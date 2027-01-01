@@ -7,6 +7,7 @@ import { ClipLoader } from "react-spinners";
 import Link from "next/link";
 import { formatDate } from "@/utils";
 import Pagination from "@/components/Pagination/Pagination";
+import styles from "./page.module.css";
 
 const limit = 20;
 
@@ -156,7 +157,7 @@ export default function NotificationsPage() {
 
     if (query.isLoading) {
         return (
-            <div role="status" aria-live="polite">
+            <div className={styles.status} role="status" aria-live="polite">
                 <ClipLoader size={48} color="#4f46e5" speedMultiplier={0.9} />
                 <p>Fetching notifications...</p>
             </div>
@@ -165,10 +166,10 @@ export default function NotificationsPage() {
 
     if (query.isError) {
         return (
-            <section role="alert">
+            <div className={styles.status} role="alert">
                 <h3>Error Occurred</h3>
                 <p>{query.error.message}</p>
-            </section>
+            </div>
         );
     }
 
@@ -181,8 +182,8 @@ export default function NotificationsPage() {
     };
 
     return (
-        <section>
-            <header>
+        <section className={styles.root}>
+            <header className={styles.header}>
                 <h1>Notifications</h1>
                 <p>Unread: {unreadCount}</p>
                 <button
@@ -193,7 +194,7 @@ export default function NotificationsPage() {
                     {markAllReadMutation.isPending ? "Marking..." : "Mark all as read"}
                 </button>
             </header>
-            <nav aria-label="Notification filters">
+            <nav aria-label="Notification filters" className={styles.filters}>
                 {filterTabs.map(tab => (
                     <button
                         key={tab.key}
@@ -205,11 +206,11 @@ export default function NotificationsPage() {
                     </button>
                 ))}
             </nav>
-            {actionError && <p role="alert">{actionError}</p>}
+            {actionError && <p role="alert" className={styles.error}>{actionError}</p>}
             {notifications.length === 0 ? (
-                <p>No notifications found.</p>
+                <p className={styles.empty}>No notifications found.</p>
             ) : (
-                <ul>
+                <ul className={styles.list}>
                     {notifications.map((notification) => {
                         const isActionable = 
                             (notification.type === "team_invite" || notification.type === "team_request") 
@@ -220,7 +221,7 @@ export default function NotificationsPage() {
                                 key={notification._id}
                                 data-read={notification.isRead}
                             >
-                                <div>
+                                <div className={styles.content}>
                                     <h2>{notification.title}</h2>
                                     {!notification.isRead && <span>Unread</span>}
                                     <p>{notification.message}</p>
@@ -228,7 +229,7 @@ export default function NotificationsPage() {
                                         {formatDate(notification.createdAt)}
                                     </time>
                                 </div>
-                                <div>
+                                <div className={styles.actions}>
                                     {notification.metadata?.teamId && (
                                         <Link href={`/teams/${notification.metadata.teamId}`}>
                                             View team
@@ -239,6 +240,7 @@ export default function NotificationsPage() {
                                             <button
                                                 type="button"
                                                 disabled={respondRequestMutation.isPending}
+                                                className={styles.accept}
                                                 onClick={() =>
                                                     respondRequestMutation.mutate({
                                                         requestId: notification.metadata!.requestId,
@@ -275,6 +277,7 @@ export default function NotificationsPage() {
                                     )}
                                     <button
                                         type="button"
+                                        className={styles.delete}
                                         disabled={deleteNotificationMutation.isPending}
                                         onClick={() => deleteNotificationMutation.mutate(notification._id)}
                                     >
