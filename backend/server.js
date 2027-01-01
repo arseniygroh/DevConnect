@@ -1201,7 +1201,56 @@ app.post("/teams/:teamId/join", requireAuth, async (req, res) => {
             return res.status(409).json({error: "You already have a pending request or invite for this team"});
         }
 
-        res.status(500).json({ error: "Server error. Failed to join team" });
+        res.status(500).json({error: "Server error. Failed to join team"});
+    }
+});
+
+app.post("/teams/:teamId/invites/:userId", requireAuth, canEditTeam, async (req, res) => {
+    try {
+        const teamId = new ObjectId(req.params.teamId);
+        const team = req.team;
+        const userId = new ObjectId(req.params.userId);
+
+        const targetUser = await getDB().collection("users").findOne(
+            {_id: userId},
+            {projection: {_id: 1}}
+        );
+
+        if (!targetUser) return res.status(404).json({error: "User not found"});
+        
+
+        const isMember = team.members.some(m => m.userId.toString() === userId.toString());
+        if (isMember) {
+            return res.status(400).json({error: "This developer is already in the team"});
+        }
+
+        if (team.maxMembers != null && team.members.length >= team.maxMembers) {
+            return res.status(400).json({
+                error: "You can't invite people because the team is full. Expand capacity or remove a member first",
+            });
+        }
+
+        const result = await getDB().collection("teamRequests").insertOne({
+            teamId,
+            userId,
+            type: "invite",
+            status: "pending",
+            createdBy: new ObjectId(req.session.userId),
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        });
+
+        res.status(201).json({
+            message: "Invitation sent successfully",
+            requestId: result.insertedId,
+        });
+
+    } catch (e) {
+        if (e.code === 11000) {
+            return res.status(409).json({error: "This user already has a pending invite or join request for this team"});
+        }
+
+        res.status(500).json({ error: "Server error. Failed to send an invite" });
     }
 });
 

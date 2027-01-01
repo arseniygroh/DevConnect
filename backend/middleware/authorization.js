@@ -10,7 +10,8 @@ async function canEditTeam(req, res, next) {
             {projection: {
                 ownerId: true,
                 members: true,
-                avatar: true
+                avatar: true,
+                maxMembers: true
             }}
         );
 
